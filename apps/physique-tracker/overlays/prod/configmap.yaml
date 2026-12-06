@@ -11,3 +11,4 @@ data:
   NOTIFICATION_SOURCE: "physique-tracker"
   NOTIFICATION_TIMEOUT: "10"
   NOTIFICATION_MAX_RETRIES: "3"
+  BACKEND_URL: "http://physique-tracker-backend:8000"
