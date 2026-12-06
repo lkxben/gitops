@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: physique-tracker-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: physique-tracker-backend
+  template:
+    metadata:
+      labels:
+        app: physique-tracker-backend
+    spec:
+      imagePullSecrets:
+        - name: ghcr-read
+      containers:
+        - name: backend
+          image: ghcr.io/lkxben/physique-tracker-backend:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: physique-tracker-config
+            - secretRef:
+                name: physique-tracker-secret
