@@ -20,7 +20,7 @@ spec:
           command:
             - python3
             - -m
-            - app.service
+            - app.worker
           envFrom:
             - configMapRef:
                 name: physique-tracker-config
