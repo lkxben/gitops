@@ -26,3 +26,11 @@ spec:
                 name: physique-tracker-config
             - secretRef:
                 name: physique-tracker-secret
+          volumeMounts:
+            - name: photos
+              mountPath: /data/photos
+              subPath: photos
+      volumes:
+        - name: photos
+          persistentVolumeClaim:
+            claimName: physique-tracker-photos
