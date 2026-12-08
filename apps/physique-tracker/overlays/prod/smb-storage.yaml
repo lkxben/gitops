@@ -9,6 +9,11 @@ spec:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
+  mountOptions:
+    - uid=10001
+    - gid=999
+    - file_mode=0660
+    - dir_mode=0770
   csi:
     driver: smb.csi.k8s.io
     volumeHandle: physique-photos-nas-home-arpa-data
