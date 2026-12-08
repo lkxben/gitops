@@ -27,7 +27,7 @@ spec:
           volumeMounts:
             - name: photos
               mountPath: /data/photos
-              subPath: photos
+              subPath: physique-tracker
       volumes:
         - name: photos
           persistentVolumeClaim:
