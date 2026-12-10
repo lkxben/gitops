@@ -1,0 +1,106 @@
+mode: daemonset
+
+image:
+  repository: otel/opentelemetry-collector-contrib
+  tag: 0.160.0
+
+command:
+  name: otelcol-contrib
+
+serviceAccount:
+  create: true
+  automountServiceAccountToken: true
+
+clusterRole:
+  create: true
+  rules:
+    - apiGroups:
+        - ""
+      resources:
+        - pods
+        - namespaces
+        - nodes
+      verbs:
+        - get
+        - list
+        - watch
+
+extraVolumes:
+  - name: varlogpods
+    hostPath:
+      path: /var/log/pods
+      type: Directory
+
+  - name: otel-storage
+    hostPath:
+      path: /var/lib/otel-agent
+      type: DirectoryOrCreate
+
+extraVolumeMounts:
+  - name: varlogpods
+    mountPath: /var/log/pods
+    readOnly: true
+
+  - name: otel-storage
+    mountPath: /var/lib/otel-agent
+
+alternateConfig:
+  extensions:
+    file_storage:
+      directory: /var/lib/otel-agent
+    health_check:
+      endpoint: ${env:MY_POD_IP}:13133
+
+  receivers:
+    filelog:
+      include:
+        - /var/log/pods/kube-system_*/*/*.log
+        - /var/log/pods/argocd_*/*/*.log
+        - /var/log/pods/monitoring_*/*/*.log
+        - /var/log/pods/local-path-storage_*/*/*.log
+        - /var/log/pods/vault-secrets-operator_*/*/*.log
+      include_file_path: true
+      start_at: end
+      storage: file_storage
+      operators:
+        - type: container
+          id: container-parser
+          format: containerd
+
+  processors:
+    batch: {}
+
+  exporters:
+    otlp:
+      endpoint: otel-gateway-opentelemetry-collector.monitoring.svc.cluster.local:4317
+      tls:
+        insecure: true
+
+  service:
+    extensions:
+      - health_check
+      - file_storage
+    pipelines:
+      logs:
+        receivers:
+          - filelog
+        processors:
+          - batch
+        exporters:
+          - otlp
+
+ports:
+  otlp:
+    enabled: false
+  otlp-http:
+    enabled: false
+  prometheus:
+    enabled: false
+  jaeger-compact:
+    enabled: false
+  jaeger-thrift:
+    enabled: false
+  jaeger-grpc:
+    enabled: false
+  zipkin:
+    enabled: false
