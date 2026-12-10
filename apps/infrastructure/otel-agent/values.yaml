@@ -11,6 +11,10 @@ serviceAccount:
   create: true
   automountServiceAccountToken: true
 
+securityContext:
+  runAsUser: 0
+  runAsGroup: 0
+
 clusterRole:
   create: true
   rules:
