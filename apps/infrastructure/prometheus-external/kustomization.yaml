@@ -12,6 +12,7 @@ resources:
   - opnsense-node-exporter.yaml
   - pihole-node-exporter.yaml
   - postgres-node-exporter.yaml
+  - samba-node-exporter.yaml
   - pve-exporter.yaml
   - pve-node-exporter.yaml
   - rabbitmq-node-exporter.yaml
