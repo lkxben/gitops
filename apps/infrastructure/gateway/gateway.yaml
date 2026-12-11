@@ -5,6 +5,9 @@ metadata:
   namespace: gateway-system
 spec:
   gatewayClassName: cilium
+  addresses:
+    - type: IPAddress
+      value: 192.168.30.200
   listeners:
     - name: http
       protocol: HTTP
@@ -12,3 +15,15 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: otlp-grpc
+      protocol: HTTP
+      port: 4317
+      allowedRoutes:
+        kinds:
+          - group: gateway.networking.k8s.io
+            kind: GRPCRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
