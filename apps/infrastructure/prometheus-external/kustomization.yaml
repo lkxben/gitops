@@ -27,3 +27,4 @@ resources:
   - vault-exporter.yaml
   - opnsense-exporter.yaml
   - jenkins-exporter.yaml
+  - postgres-exporter.yaml
