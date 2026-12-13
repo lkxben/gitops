@@ -26,3 +26,4 @@ resources:
   - headscale-exporter.yaml
   - vault-exporter.yaml
   - opnsense-exporter.yaml
+  - jenkins-exporter.yaml
