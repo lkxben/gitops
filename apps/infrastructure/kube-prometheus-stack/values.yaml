@@ -29,6 +29,7 @@ grafana:
 
 prometheus:
   prometheusSpec:
+    retention: 30d
     serviceDiscoveryRole: EndpointSlice
     serviceMonitorSelectorNilUsesHelmValues: false
     storageSpec:
