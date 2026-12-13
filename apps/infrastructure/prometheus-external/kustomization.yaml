@@ -18,6 +18,9 @@ resources:
   - vault-node-exporter.yaml
   - httproute.yaml
   - otel-gateway-service-monitor.yaml
+  - vault-auth.yaml
+  - vault-secret.yaml
   - pve-exporter.yaml
   - rabbitmq-exporter.yaml
   - headscale-exporter.yaml
+  - vault-exporter.yaml
