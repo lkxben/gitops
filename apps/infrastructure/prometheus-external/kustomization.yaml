@@ -16,6 +16,7 @@ resources:
   - pve-node-exporter.yaml
   - rabbitmq-node-exporter.yaml
   - vault-node-exporter.yaml
+  - kafka-node-exporter.yaml
   - httproute.yaml
   - otel-gateway-service-monitor.yaml
   - ../../components/vault
@@ -28,3 +29,6 @@ resources:
   - opnsense-exporter.yaml
   - jenkins-exporter.yaml
   - postgres-exporter.yaml
+  - kafka-broker-exporter.yaml
+  - kafka-connect-exporter.yaml
+  - kafka-exporter-exporter.yaml

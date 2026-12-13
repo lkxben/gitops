@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-broker-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: kafka-broker-exporter
+spec:
+  ports:
+    - name: metrics
+      port: 9404
+      targetPort: 9404
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: kafka-broker-exporter
+  namespace: monitoring
+  labels:
+    kubernetes.io/service-name: kafka-broker-exporter
+addressType: IPv4
+ports:
+  - name: metrics
+    protocol: TCP
+    port: 9404
+endpoints:
+  - addresses:
+      - 192.168.20.100
+    conditions:
+      ready: true
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kafka-broker-exporter
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kafka-broker-exporter
+  endpoints:
+    - port: metrics
+      interval: 30s
+      path: /metrics
