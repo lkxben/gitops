@@ -2,6 +2,12 @@ tempo:
   repository: grafana/tempo
   tag: "3.0.3"
 
+  retention: 720h
+
+  backendWorker:
+    compaction:
+      block_retention: 720h
+
   server:
     http_listen_port: 3200
 
@@ -20,10 +26,6 @@ tempo:
         path: /var/tempo/traces
       wal:
         path: /var/tempo/wal
-
-  compactor:
-    compaction:
-      block_retention: 720h
 
 persistence:
   enabled: true
