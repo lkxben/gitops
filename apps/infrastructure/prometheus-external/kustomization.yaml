@@ -25,3 +25,4 @@ resources:
   - rabbitmq-exporter.yaml
   - headscale-exporter.yaml
   - vault-exporter.yaml
+  - opnsense-exporter.yaml

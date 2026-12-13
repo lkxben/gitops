@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: opnsense-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: opnsense-exporter
+spec:
+  ports:
+    - name: metrics
+      port: 9273
+      targetPort: 9273
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: opnsense-exporter
+  namespace: monitoring
+  labels:
+    kubernetes.io/service-name: opnsense-exporter
+addressType: IPv4
+ports:
+  - name: metrics
+    protocol: TCP
+    port: 9273
+endpoints:
+  - addresses:
+      - 192.168.10.1
+    conditions:
+      ready: true
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: opnsense-exporter
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opnsense-exporter
+  endpoints:
+    - port: metrics
+      interval: 30s
+      path: /metrics
