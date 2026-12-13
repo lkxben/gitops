@@ -18,6 +18,7 @@ resources:
   - vault-node-exporter.yaml
   - httproute.yaml
   - otel-gateway-service-monitor.yaml
+  - ../../../components/vault
   - vault-auth.yaml
   - vault-secret.yaml
   - pve-exporter.yaml
