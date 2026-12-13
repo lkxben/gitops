@@ -34,3 +34,4 @@ resources:
   - kafka-connect-exporter.yaml
   - kafka-exporter-exporter.yaml
   - elasticsearch-exporter.yaml
+  - pihole-exporter.yaml
