@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: headscale-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: headscale-exporter
+spec:
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: 9090
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: headscale-exporter
+  namespace: monitoring
+  labels:
+    kubernetes.io/service-name: headscale-exporter
+addressType: IPv4
+ports:
+  - name: metrics
+    protocol: TCP
+    port: 9090
+endpoints:
+  - addresses:
+      - 192.168.20.30
+    conditions:
+      ready: true
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: headscale-exporter
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: headscale-exporter
+  endpoints:
+    - port: metrics
+      interval: 30s
+      path: /metrics

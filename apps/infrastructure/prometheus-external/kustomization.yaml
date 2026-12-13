@@ -20,3 +20,4 @@ resources:
   - otel-gateway-service-monitor.yaml
   - pve-exporter.yaml
   - rabbitmq-exporter.yaml
+  - headscale-exporter.yaml
