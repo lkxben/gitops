@@ -17,6 +17,7 @@ resources:
   - rabbitmq-node-exporter.yaml
   - vault-node-exporter.yaml
   - kafka-node-exporter.yaml
+  - elasticsearch-node-exporter.yaml
   - httproute.yaml
   - otel-gateway-service-monitor.yaml
   - ../../components/vault
@@ -32,3 +33,4 @@ resources:
   - kafka-broker-exporter.yaml
   - kafka-connect-exporter.yaml
   - kafka-exporter-exporter.yaml
+  - elasticsearch-exporter.yaml

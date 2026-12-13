@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: elasticsearch-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: elasticsearch-exporter
+spec:
+  ports:
+    - name: metrics
+      port: 9114
+      targetPort: 9114
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: elasticsearch-exporter
+  namespace: monitoring
+  labels:
+    kubernetes.io/service-name: elasticsearch-exporter
+addressType: IPv4
+ports:
+  - name: metrics
+    protocol: TCP
+    port: 9114
+endpoints:
+  - addresses:
+      - 192.168.20.110
+    conditions:
+      ready: true
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: elasticsearch-exporter
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: elasticsearch-exporter
+  endpoints:
+    - port: metrics
+      interval: 30s
+      path: /metrics
