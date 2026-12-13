@@ -21,6 +21,10 @@ tempo:
       wal:
         path: /var/tempo/wal
 
+  compactor:
+    compaction:
+      block_retention: 720h
+
 persistence:
   enabled: true
   size: 20Gi
