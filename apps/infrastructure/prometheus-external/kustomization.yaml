@@ -26,7 +26,8 @@ resources:
   - vault-secret.yaml
   - pve-exporter.yaml
   - rabbitmq-exporter.yaml
-  - headscale-exporter.yaml
+  - headscale-cp-exporter.yaml
+  - headscale-tn-exporter.yaml
   - vault-exporter.yaml
   - opnsense-exporter.yaml
   - jenkins-exporter.yaml
