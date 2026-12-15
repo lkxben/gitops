@@ -3,5 +3,7 @@ kind: Kustomization
 
 resources:
   - probe-http.yaml
+  - probe-https.yaml
   - probe-tcp.yaml
   - probe-icmp.yaml
+  - probe-dns.yaml

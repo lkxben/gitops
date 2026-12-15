@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: blackbox-dns
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  jobName: blackbox-dns
+  interval: 30s
+  module: dns_pihole
+  prober:
+    url: 192.168.20.130:9115
+    scheme: http
+    path: /probe
+  targets:
+    staticConfig:
+      static:
+        - 192.168.20.10:53
