@@ -23,3 +23,4 @@ spec:
         - 192.168.20.120:445   # Samba SMB
         - 192.168.30.101:6443  # Kubernetes API
         - 192.168.20.30:8080   # Headscale (default port)
+        - 192.168.30.30:22     # Jenkins Agent SSH
