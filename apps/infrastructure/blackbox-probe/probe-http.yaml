@@ -20,6 +20,7 @@ spec:
         # Services
         - http://192.168.20.10/admin/        # Pi-hole
         - http://192.168.20.20:81            # NPM
+        - http://192.168.20.30:80/admin/     # Headscale
         - http://192.168.20.70:15672         # RabbitMQ Management
         - http://192.168.20.80:11434         # Ollama
         - http://192.168.20.90:8200/v1/sys/health # Vault
@@ -46,3 +47,26 @@ spec:
       static:
         - http://192.168.10.3:8080             # Jenkins
         - http://192.168.20.40:5984/_utils/    # CouchDB
+
+---
+
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: blackbox-https
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  jobName: blackbox-https
+  interval: 30s
+  module: https_2xx_insecure
+  prober:
+    url: 192.168.20.130:9115
+    scheme: http
+    path: /probe
+  targets:
+    staticConfig:
+      static:
+        - https://192.168.10.1       # OPNsense
+        - https://192.168.10.2:8006  # Proxmox VE
