@@ -9,13 +9,21 @@ spec:
   jobName: blackbox-http
   interval: 30s
   module: http_2xx
-
   prober:
     url: 192.168.20.130:9115
     scheme: http
     path: /probe
-
   targets:
     staticConfig:
       static:
-        - https://google.com
+        # Management
+        - http://192.168.10.3:8080  # Jenkins
+
+        # Services
+        - http://192.168.20.10/admin/       # Pi-hole
+        - http://192.168.20.20:81          # NPM
+        - http://192.168.20.40:5984/_utils/ # CouchDB
+        - http://192.168.20.70:15672       # RabbitMQ Management
+        - http://192.168.20.80:11434       # Ollama
+        - http://192.168.20.90:8200/v1/sys/health # Vault
+        - http://192.168.20.110:5601      # Kibana

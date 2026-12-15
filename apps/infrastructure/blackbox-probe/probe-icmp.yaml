@@ -1,0 +1,43 @@
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: blackbox-icmp
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  jobName: blackbox-icmp
+  interval: 30s
+  module: icmp
+  prober:
+    url: 192.168.20.130:9115
+    scheme: http
+    path: /probe
+  targets:
+    staticConfig:
+      static:
+        # Management
+        - 192.168.10.1   # OPNsense
+        - 192.168.10.2   # PVE
+        - 192.168.10.3   # Jenkins
+        - 192.168.10.4   # Ansible
+
+        # Services
+        - 192.168.20.10  # Pi-hole
+        - 192.168.20.20  # NPM
+        - 192.168.20.30  # Headscale
+        - 192.168.20.40  # ObSync
+        - 192.168.20.50  # Dev
+        - 192.168.20.60  # PostgreSQL
+        - 192.168.20.70  # RabbitMQ
+        - 192.168.20.80  # Ollama
+        - 192.168.20.90  # Vault
+        - 192.168.20.100 # Kafka
+        - 192.168.20.110 # Elasticsearch + Kibana
+        - 192.168.20.120 # Samba
+
+        # Kubernetes
+        - 192.168.30.30  # Jenkins Agent
+        - 192.168.30.101 # Kubernetes CP
+        - 192.168.30.102 # Kubernetes Worker 1
+        - 192.168.30.103 # Kubernetes Worker 2

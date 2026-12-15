@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: blackbox-tcp
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  jobName: blackbox-tcp
+  interval: 30s
+  module: tcp_connect
+  prober:
+    url: 192.168.20.130:9115
+    scheme: http
+    path: /probe
+  targets:
+    staticConfig:
+      static:
+        - 192.168.20.60:5432   # PostgreSQL
+        - 192.168.20.70:5672   # RabbitMQ AMQP
+        - 192.168.20.100:9092  # Kafka
+        - 192.168.20.110:9200  # Elasticsearch
+        - 192.168.20.120:445   # Samba SMB
+        - 192.168.30.101:6443  # Kubernetes API
+        - 192.168.20.30:8080   # Headscale (default port)
