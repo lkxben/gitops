@@ -18,6 +18,7 @@ spec:
     staticConfig:
       static:
         # Services
+        - http://192.168.10.3:8080/health/   # Jenkins
         - http://192.168.20.10/admin/        # Pi-hole
         - http://192.168.20.20:81            # NPM
         - http://192.168.20.30:80/admin/     # Headscale
@@ -30,8 +31,8 @@ spec:
         - http://grafana.home.arpa
         - http://finance-dev.home.arpa
         - http://finance.home.arpa
-        - http://telegram-server-dev.home.arpa
-        - http://telegram-server.home.arpa
+        - http://telegram-server-dev.home.arpa/health
+        - http://telegram-server.home.arpa/health
         - http://phy.home.arpa
 
 ---
@@ -53,8 +54,7 @@ spec:
   targets:
     staticConfig:
       static:
-        - http://192.168.10.3:8080             # Jenkins
-        - http://192.168.20.40:5984/_utils/    # CouchDB
+        - http://192.168.20.40:5984/_up    # CouchDB
 
 ---
 

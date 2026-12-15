@@ -16,6 +16,7 @@ spec:
   targets:
     staticConfig:
       static:
+        - 192.168.20.40:5984   # CouchDB
         - 192.168.20.60:5432   # PostgreSQL
         - 192.168.20.70:5672   # RabbitMQ AMQP
         - 192.168.20.100:9092  # Kafka
