@@ -19,6 +19,7 @@ resources:
   - kafka-node-exporter.yaml
   - elasticsearch-node-exporter.yaml
   - ansible-node-exporter.yaml
+  - blackbox-node-exporter.yaml
   - httproute.yaml
   - otel-gateway-service-monitor.yaml
   - ../../components/vault
@@ -37,3 +38,4 @@ resources:
   - kafka-exporter-exporter.yaml
   - elasticsearch-exporter.yaml
   - pihole-exporter.yaml
+  - blackbox-exporter.yaml
