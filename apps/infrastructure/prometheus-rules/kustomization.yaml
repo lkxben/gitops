@@ -3,4 +3,3 @@ kind: Kustomization
 
 resources:
   - availability.yaml
-  - host-resources.yaml
