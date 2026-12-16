@@ -31,7 +31,6 @@ spec:
         - http://alertmanager.home.arpa/-/healthy
         - http://finance-dev.home.arpa
         - http://finance.home.arpa
-        - http://telegram-server-dev.home.arpa/health
         - http://telegram-server.home.arpa/health
         - http://phy.home.arpa
 
