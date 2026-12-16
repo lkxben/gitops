@@ -6,3 +6,5 @@ resources:
   - gateway
   - vault
   - blackbox-probe
+  - prometheus-external
+  - prometheus-rules

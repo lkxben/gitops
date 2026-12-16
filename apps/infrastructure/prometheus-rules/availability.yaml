@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: availability-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: availability
+      rules:
+        - alert: BlackboxProbeFailure
+          expr: probe_success == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Blackbox probe failed"
+            description: "Probe {{ $labels.instance }} (job: {{ $labels.job }}) has been failing for more than 2 minutes."
+
+        - alert: PrometheusTargetDown
+          expr: up{job!~"blackbox-(dns|http|http-auth|https|icmp|tcp)"} == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Prometheus target is down"
+            description: "Target {{ $labels.instance }} (job: {{ $labels.job }}) has been unreachable for more than 5 minutes."
