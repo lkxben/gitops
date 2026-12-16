@@ -28,6 +28,7 @@ spec:
         - http://argocd.home.arpa
         - http://prometheus.home.arpa
         - http://grafana.home.arpa
+        - http://alertmanager.home.arpa/-/healthy
         - http://finance-dev.home.arpa
         - http://finance.home.arpa
         - http://telegram-server-dev.home.arpa/health
