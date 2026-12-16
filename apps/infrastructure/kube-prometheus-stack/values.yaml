@@ -23,8 +23,8 @@ alertmanager:
             send_resolved: true
             max_alerts: 20
             payload:
-              title: '{{ .Status | toUpper }}: {{ .CommonLabels.alertname }}'
-              message: '{{ range .Alerts }}{{ .Labels.alertname }}{{ with .Annotations.summary }}: {{ . }}{{ end }}{{ with .Annotations.description }} - {{ . }}{{ end }}{{ with .Labels.instance }} ({{ . }}){{ end }}{{ "\n" }}{{ end }}'
+              title: '{{ .Status | toUpper }} - {{ .CommonLabels.alertname }}'
+              message: '{{ range .Alerts }}{{ .Labels.alertname }}{{ with .Annotations.summary }} - {{ . }}{{ end }}{{ with .Annotations.description }} - {{ . }}{{ end }}{{ with .Labels.instance }} ({{ . }}){{ end }}{{ "\n" }}{{ end }}'
               severity: '{{ if eq .Status "resolved" }}success{{ else if eq .CommonLabels.severity "critical" }}error{{ else if eq .CommonLabels.severity "warning" }}warning{{ else }}info{{ end }}'
               source: alertmanager
 
