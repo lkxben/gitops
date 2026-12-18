@@ -1,0 +1,13 @@
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: application-tracker-gmail
+spec:
+  type: kv-v2
+  vaultAuthRef: vault-auth
+  mount: secret
+  path: kubernetes/application-tracker/gmail
+  destination:
+    name: application-tracker-gmail-token
+    create: true
+  refreshAfter: 1h

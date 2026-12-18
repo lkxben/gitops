@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: application-tracker-classification
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: application-tracker-classification
+  template:
+    metadata:
+      labels:
+        app: application-tracker-classification
+    spec:
+      imagePullSecrets:
+        - name: ghcr-read
+      containers:
+        - name: classification
+          image: ghcr.io/lkxben/application-tracker-backend:latest
+          command:
+            - python3
+            - -m
+            - workers.transaction_classifier
+          envFrom:
+            - configMapRef:
+                name: application-tracker-config
+            - secretRef:
+                name: application-tracker-secret

@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: application-tracker-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: application-tracker-frontend
+  template:
+    metadata:
+      labels:
+        app: application-tracker-frontend
+    spec:
+      imagePullSecrets:
+        - name: ghcr-read
+      containers:
+        - name: frontend
+          image: ghcr.io/lkxben/application-tracker-frontend:latest
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: application-tracker-config
+            - secretRef:
+                name: application-tracker-secret

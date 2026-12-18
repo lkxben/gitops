@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: application-tracker-ingestion
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: application-tracker-ingestion
+  template:
+    metadata:
+      labels:
+        app: application-tracker-ingestion
+    spec:
+      imagePullSecrets:
+        - name: ghcr-read
+      containers:
+        - name: ingestion
+          image: ghcr.io/lkxben/application-tracker-backend:latest
+          command:
+            - python3
+            - -m
+            - ingestion.service
+          envFrom:
+            - configMapRef:
+                name: application-tracker-config
+            - secretRef:
+                name: application-tracker-secret
+          volumeMounts:
+            - name: gmail-token
+              mountPath: /app/token.json
+              subPath: token.json
+              readOnly: true
+      volumes:
+        - name: gmail-token
+          secret:
+            secretName: application-tracker-gmail-token
