@@ -29,7 +29,7 @@ spec:
         - http://prometheus.home.arpa
         - http://grafana.home.arpa
         - http://alertmanager.home.arpa/-/healthy
-        - http://finance-dev.home.arpa
+        # - http://finance-dev.home.arpa
         - http://finance.home.arpa
         - http://telegram-server.home.arpa/health
         - http://phy.home.arpa
