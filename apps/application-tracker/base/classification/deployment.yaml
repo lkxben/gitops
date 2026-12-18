@@ -20,7 +20,7 @@ spec:
           command:
             - python3
             - -m
-            - workers.transaction_classifier
+            - workers.application_classifier
           envFrom:
             - configMapRef:
                 name: application-tracker-config
