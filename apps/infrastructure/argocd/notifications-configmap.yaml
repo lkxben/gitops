@@ -74,9 +74,6 @@ data:
             "message": {{ printf "Application: %s" .app.metadata.name | toJson }},
             "severity": "info",
             "source": "argocd",
-            "metadata": {
-              "startedAt": {{ .app.status.operationState.startedAt | toJson }}
-            },
             "bot": "dev"
           }
 
@@ -90,9 +87,6 @@ data:
             "message": {{ printf "Application: %s" .app.metadata.name | toJson }},
             "severity": "info",
             "source": "argocd",
-            "metadata": {
-              "startedAt": {{ .app.status.operationState.startedAt | toJson }}
-            },
             "bot": "dev"
           }
 
@@ -107,8 +101,7 @@ data:
             "severity": "error",
             "source": "argocd",
             "metadata": {
-              "startedAt": {{ .app.status.operationState.startedAt | toJson }},
-              "failureReason": {{ default "" .app.status.operationState.message | toJson }}
+            "failureReason": {{ default "" .app.status.operationState.message | toJson }}
             },
             "bot": "dev"
           }
