@@ -1,0 +1,84 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+  namespace: argocd
+data:
+  service.webhook.telegram: |
+    url: http://telegram-server.telegram-server-prod.svc.cluster.local:8000/v1/notifications
+    headers:
+      - name: Content-Type
+        value: application/json
+
+  subscriptions: |
+    - recipients:
+        - telegram
+      selector: notifications notin (disabled)
+      triggers:
+        - on-sync-operation-started
+        - on-sync-operation-succeeded
+        - on-sync-operation-failed
+
+  trigger.on-sync-operation-started: |
+    - when: app.status?.operationState.phase == 'Running'
+      oncePer: app.status.operationState.startedAt
+      send: [telegram-sync-started]
+
+  trigger.on-sync-operation-succeeded: |
+    - when: app.status?.operationState.phase == 'Succeeded'
+      oncePer: app.status.operationState.startedAt
+      send: [telegram-sync-succeeded]
+
+  trigger.on-sync-operation-failed: |
+    - when: app.status?.operationState.phase in ['Failed', 'Error']
+      oncePer: app.status.operationState.startedAt
+      send: [telegram-sync-failed]
+
+  template.telegram-sync-started: |
+    webhook:
+      telegram:
+        method: POST
+        body: |
+          {
+            "title": "Deployment started",
+            "message": {{ printf "Application: %s" .app.metadata.name | toJson }},
+            "severity": "info",
+            "source": "argocd",
+            "metadata": {
+              "startedAt": {{ .app.status.operationState.startedAt | toJson }}
+            },
+            "bot": "dev"
+          }
+
+  template.telegram-sync-succeeded: |
+    webhook:
+      telegram:
+        method: POST
+        body: |
+          {
+            "title": "Deployment succeeded",
+            "message": {{ printf "Application: %s" .app.metadata.name | toJson }},
+            "severity": "info",
+            "source": "argocd",
+            "metadata": {
+              "startedAt": {{ .app.status.operationState.startedAt | toJson }}
+            },
+            "bot": "dev"
+          }
+
+  template.telegram-sync-failed: |
+    webhook:
+      telegram:
+        method: POST
+        body: |
+          {
+            "title": "Deployment failed",
+            "message": {{ printf "Application: %s" .app.metadata.name | toJson }},
+            "severity": "error",
+            "source": "argocd",
+            "metadata": {
+              "startedAt": {{ .app.status.operationState.startedAt | toJson }},
+              "failureReason": {{ default "" .app.status.operationState.message | toJson }}
+            },
+            "bot": "dev"
+          }
