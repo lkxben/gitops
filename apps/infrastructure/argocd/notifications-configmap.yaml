@@ -21,6 +21,7 @@ data:
 
   trigger.on-sync-operation-started: |
     - when: >-
+        app.status?.operationState != nil and
         app.status?.operationState.phase == 'Running' and
         app.metadata.name != 'infrastructure' and
         app.metadata.name != 'cilium' and
@@ -35,6 +36,7 @@ data:
 
   trigger.on-sync-operation-succeeded: |
     - when: >-
+        app.status?.operationState != nil and
         app.status?.operationState.phase == 'Succeeded' and
         app.metadata.name != 'infrastructure' and
         app.metadata.name != 'cilium' and
@@ -49,6 +51,7 @@ data:
 
   trigger.on-sync-operation-failed: |
     - when: >-
+        app.status?.operationState != nil and
         app.status?.operationState.phase in ['Failed', 'Error'] and
         app.metadata.name != 'infrastructure' and
         app.metadata.name != 'cilium' and
