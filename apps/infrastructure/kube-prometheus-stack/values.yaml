@@ -24,9 +24,13 @@ alertmanager:
             max_alerts: 20
             payload:
               title: '{{ printf "%s - %s" (.Status | toUpper) .CommonLabels.alertname | toJson }}'
-              message: '{{- $message := "" -}}{{- range .Alerts -}}{{- $message = printf "%s%s - %s - %s (%s)\n" $message .Labels.alertname .Annotations.summary .Annotations.description .Labels.instance -}}{{- end -}}{{ $message | toJson }}'
+              message: '{{- $message := "" -}}{{- range .Alerts -}}{{- $summary := .Annotations.summary -}}{{- if not $summary -}}{{- $summary = .Labels.alertname -}}{{- end -}}{{- if .Labels.instance -}}{{- $summary = printf "%s (%s)" $summary .Labels.instance -}}{{- end -}}{{- $message = printf "%s%s\n" $message $summary -}}{{- end -}}{{ $message | toJson }}'
               severity: '{{ if eq .Status "resolved" }}success{{ else if eq .CommonLabels.severity "critical" }}error{{ else if eq .CommonLabels.severity "warning" }}warning{{ else }}info{{ end }}'
               source: alertmanager
+              metadata:
+                groupLabels: '{{ .GroupLabels | toJson }}'
+                alerts: '{{ .Alerts | toJson }}'
+                externalURL: '{{ .ExternalURL | toJson }}'
               bot: monitoring
       - name: "null"
 
