@@ -20,17 +20,44 @@ data:
         - on-sync-operation-failed
 
   trigger.on-sync-operation-started: |
-    - when: app.status?.operationState.phase == 'Running'
+    - when: >-
+        app.status?.operationState.phase == 'Running' and
+        app.metadata.name != 'infrastructure' and
+        app.metadata.name != 'cilium' and
+        app.metadata.name != 'csi-driver-smb' and
+        app.metadata.name != 'kube-prometheus-stack' and
+        app.metadata.name != 'otel-agent' and
+        app.metadata.name != 'otel-gateway' and
+        app.metadata.name != 'tempo' and
+        app.metadata.name != 'vault-secrets-operator'
       oncePer: app.status.operationState.startedAt
       send: [telegram-sync-started]
 
   trigger.on-sync-operation-succeeded: |
-    - when: app.status?.operationState.phase == 'Succeeded'
+    - when: >-
+        app.status?.operationState.phase == 'Succeeded' and
+        app.metadata.name != 'infrastructure' and
+        app.metadata.name != 'cilium' and
+        app.metadata.name != 'csi-driver-smb' and
+        app.metadata.name != 'kube-prometheus-stack' and
+        app.metadata.name != 'otel-agent' and
+        app.metadata.name != 'otel-gateway' and
+        app.metadata.name != 'tempo' and
+        app.metadata.name != 'vault-secrets-operator'
       oncePer: app.status.operationState.startedAt
       send: [telegram-sync-succeeded]
 
   trigger.on-sync-operation-failed: |
-    - when: app.status?.operationState.phase in ['Failed', 'Error']
+    - when: >-
+        app.status?.operationState.phase in ['Failed', 'Error'] and
+        app.metadata.name != 'infrastructure' and
+        app.metadata.name != 'cilium' and
+        app.metadata.name != 'csi-driver-smb' and
+        app.metadata.name != 'kube-prometheus-stack' and
+        app.metadata.name != 'otel-agent' and
+        app.metadata.name != 'otel-gateway' and
+        app.metadata.name != 'tempo' and
+        app.metadata.name != 'vault-secrets-operator'
       oncePer: app.status.operationState.startedAt
       send: [telegram-sync-failed]
 
