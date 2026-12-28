@@ -24,7 +24,7 @@ alertmanager:
             max_alerts: 20
             payload:
               title: '{{ printf "%s - %s" (.Status | toUpper) .CommonLabels.alertname }}'
-              message: '{{- if .CommonAnnotations.summary }}{{ .CommonAnnotations.summary }} - {{ end }}{{ range $i, $alert := .Alerts }}{{ if $i }}; {{ end }}{{ if $alert.Labels.job }}{{ $alert.Labels.job }} {{ end }}{{ if $alert.Labels.instance }}{{ $alert.Labels.instance }}{{ else }}{{ $alert.Labels.alertname }}{{ end }}{{ end }}'
+              message: '{{- $message := "" -}}{{- if .CommonAnnotations.summary -}}{{- $message = printf "%s: " .CommonAnnotations.summary -}}{{- end -}}{{- range $i, $alert := .Alerts -}}{{- if $i -}}{{- $message = printf "%s; " $message -}}{{- end -}}{{- if $alert.Labels.job -}}{{- $message = printf "%s%s " $message $alert.Labels.job -}}{{- end -}}{{- if $alert.Labels.instance -}}{{- $message = printf "%s%s" $message $alert.Labels.instance -}}{{- else -}}{{- $message = printf "%s%s" $message $alert.Labels.alertname -}}{{- end -}}{{- end -}}{{ $message | toJson }}'
               severity: '{{ if eq .Status "resolved" }}success{{ else if eq .CommonLabels.severity "critical" }}error{{ else if eq .CommonLabels.severity "warning" }}warning{{ else }}info{{ end }}'
               source: alertmanager
               bot: monitoring
