@@ -28,6 +28,7 @@ resources:
   - vault-auth.yaml
   - vault-secret.yaml
   - pve-exporter.yaml
+  - pve-smartctl-exporter.yaml
   - rabbitmq-exporter.yaml
   - headscale-cp-exporter.yaml
   - headscale-tn-exporter.yaml
