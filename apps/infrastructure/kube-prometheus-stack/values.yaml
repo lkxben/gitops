@@ -58,6 +58,14 @@ grafana:
       url: http://tempo.monitoring.svc.cluster.local:3200
       isDefault: false
 
+  sidecar:
+    dashboards:
+      provider:
+        disableDelete: true
+
+  defaultDashboards:
+    enabled: false
+
 prometheus:
   prometheusSpec:
     retention: 30d
