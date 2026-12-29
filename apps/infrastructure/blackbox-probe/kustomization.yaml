@@ -7,3 +7,4 @@ resources:
   - probe-tcp.yaml
   - probe-icmp.yaml
   - probe-dns.yaml
+  - probe-external.yaml
