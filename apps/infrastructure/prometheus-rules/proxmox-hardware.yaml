@@ -1,0 +1,84 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: proxmox-hardware-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: proxmox-hardware
+      rules:
+        - alert: ProxmoxSmartHealthFailure
+          expr: smartctl_device_smart_status{instance="192.168.10.2:9633"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "SMART health check failed"
+            description: "SMART reports a health failure for device {{ $labels.device }} on {{ $labels.instance }}."
+        - alert: ProxmoxNvmeCriticalWarning
+          expr: smartctl_device_critical_warning{instance="192.168.10.2:9633"} > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "NVMe critical warning"
+            description: "NVMe device {{ $labels.device }} on {{ $labels.instance }} reports critical warning value {{ $value }}."
+        - alert: ProxmoxNvmeMediaErrors
+          expr: smartctl_device_media_errors{instance="192.168.10.2:9633"} > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "NVMe media errors detected"
+            description: "NVMe device {{ $labels.device }} on {{ $labels.instance }} reports {{ $value }} media errors."
+        - alert: ProxmoxHddPendingSectors
+          expr: smartctl_device_attribute{instance="192.168.10.2:9633",attribute_id="197",attribute_value_type="raw"} > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pending sectors detected"
+            description: "Disk {{ $labels.device }} on {{ $labels.instance }} has {{ $value }} pending sectors."
+        - alert: ProxmoxCpuTemperatureHigh
+          expr: node_thermal_zone_temp{instance="192.168.10.2:9100",type="x86_pkg_temp"} >= 95
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "CPU temperature critical"
+            description: "CPU temperature on {{ $labels.instance }} is {{ $value }}°C (threshold: 95°C)."
+        - alert: ProxmoxNvmeTemperatureHigh
+          expr: smartctl_device_temperature{instance="192.168.10.2:9633",device=~"nvme.*",temperature_type="current"} >= 80
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "NVMe temperature critical"
+            description: "NVMe device {{ $labels.device }} on {{ $labels.instance }} is {{ $value }}°C (threshold: 80°C)."
+        - alert: ProxmoxHddTemperatureHigh
+          expr: smartctl_device_temperature{instance="192.168.10.2:9633",device!~"nvme.*",temperature_type="current"} >= 60
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Disk temperature critical"
+            description: "Disk {{ $labels.device }} on {{ $labels.instance }} is {{ $value }}°C (threshold: 60°C)."
+        - alert: ProxmoxFilesystemAlmostFull
+          expr: |
+            (
+              1 - (
+                node_filesystem_avail_bytes{instance="192.168.10.2:9100",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs"}
+                /
+                node_filesystem_size_bytes{instance="192.168.10.2:9100",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs"}
+              )
+            ) >= 0.95
+            and
+            node_filesystem_size_bytes{instance="192.168.10.2:9100",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs"} > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Filesystem almost full"
+            description: "Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} is at least 95% full."

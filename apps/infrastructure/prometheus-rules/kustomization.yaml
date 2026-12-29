@@ -3,3 +3,4 @@ kind: Kustomization
 
 resources:
   - availability.yaml
+  - proxmox-hardware.yaml
