@@ -1,3 +1,18 @@
+defaultRules:
+  disabled:
+    AlertmanagerMembersInconsistent: true
+    AlertmanagerConfigInconsistent: true
+    AlertmanagerClusterFailedPeers: true
+    PrometheusRemoteStorageFailures: true
+    PrometheusRemoteWriteBehind: true
+    PrometheusRemoteWriteDesiredShards: true
+    NodeCPUHighUsage: true
+    NodeRAIDDegraded: true
+    NodeRAIDDiskFailure: true
+    NodeSystemdServiceFailed: true
+    NodeSystemdServiceCrashlooping: true
+    NodeBondingDegraded: true
+
 alertmanager:
   config:
     global:

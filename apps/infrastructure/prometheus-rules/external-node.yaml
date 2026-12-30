@@ -1,0 +1,345 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: external-node-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: external-node-health
+      rules:
+        - alert: NodeFilesystemSpaceFillingUp
+          expr: |
+            (
+              node_filesystem_avail_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              /
+              node_filesystem_size_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              * 100 < 15
+            )
+            and
+            predict_linear(node_filesystem_avail_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}[6h], 24*60*60) < 0
+            and
+            node_filesystem_readonly{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} == 0
+            and
+            node_filesystem_size_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} > 0
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Filesystem is predicted to run out of space within 24 hours"
+            description: "Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} is predicted to run out of space within 24 hours."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemspacefillingup
+        - alert: NodeFilesystemSpaceFillingUp
+          expr: |
+            (
+              node_filesystem_avail_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              /
+              node_filesystem_size_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              * 100 < 10
+            )
+            and
+            predict_linear(node_filesystem_avail_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}[6h], 4*60*60) < 0
+            and
+            node_filesystem_readonly{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} == 0
+            and
+            node_filesystem_size_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} > 0
+          for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: "Filesystem is predicted to run out of space within 4 hours"
+            description: "Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} is predicted to run out of space within 4 hours."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemspacefillingup
+        - alert: NodeFilesystemAlmostOutOfSpace
+          expr: |
+            (
+              node_filesystem_avail_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              /
+              node_filesystem_size_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              * 100 < 5
+            )
+            and
+            node_filesystem_readonly{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} == 0
+            and
+            node_filesystem_size_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Filesystem has less than 5% space left"
+            description: "Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} has less than 5% space left."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemalmostoutofspace
+        - alert: NodeFilesystemAlmostOutOfSpace
+          expr: |
+            (
+              node_filesystem_avail_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              /
+              node_filesystem_size_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              * 100 < 3
+            )
+            and
+            node_filesystem_readonly{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} == 0
+            and
+            node_filesystem_size_bytes{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} > 0
+          for: 30m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Filesystem has less than 3% space left"
+            description: "Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} has less than 3% space left."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemalmostoutofspace
+        - alert: NodeFilesystemFilesFillingUp
+          expr: |
+            (
+              node_filesystem_files_free{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              /
+              node_filesystem_files{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              * 100 < 40
+            )
+            and
+            predict_linear(node_filesystem_files_free{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}[6h], 24*60*60) < 0
+            and
+            node_filesystem_readonly{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} == 0
+            and
+            node_filesystem_files{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} > 0
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Filesystem is predicted to run out of inodes within 24 hours"
+            description: "Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} is predicted to run out of inodes within 24 hours."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemfilesfillingup
+        - alert: NodeFilesystemFilesFillingUp
+          expr: |
+            (
+              node_filesystem_files_free{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              /
+              node_filesystem_files{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              * 100 < 20
+            )
+            and
+            predict_linear(node_filesystem_files_free{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}[6h], 4*60*60) < 0
+            and
+            node_filesystem_readonly{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} == 0
+            and
+            node_filesystem_files{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} > 0
+          for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: "Filesystem is predicted to run out of inodes within 4 hours"
+            description: "Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} is predicted to run out of inodes within 4 hours."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemfilesfillingup
+        - alert: NodeFilesystemAlmostOutOfFiles
+          expr: |
+            (
+              node_filesystem_files_free{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              /
+              node_filesystem_files{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              * 100 < 5
+            )
+            and
+            node_filesystem_readonly{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} == 0
+            and
+            node_filesystem_files{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} > 0
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Filesystem has less than 5% inodes left"
+            description: "Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} has less than 5% inodes left."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemalmostoutoffiles
+        - alert: NodeFilesystemAlmostOutOfFiles
+          expr: |
+            (
+              node_filesystem_files_free{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              /
+              node_filesystem_files{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""}
+              * 100 < 3
+            )
+            and
+            node_filesystem_readonly{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} == 0
+            and
+            node_filesystem_files{job=~".+-node-exporter",fstype!="",fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs|autofs|fuse.*|ramfs",mountpoint!=""} > 0
+          for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: "Filesystem has less than 3% inodes left"
+            description: "Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} has less than 3% inodes left."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodefilesystemalmostoutoffiles
+        - alert: NodeNetworkReceiveErrs
+          expr: |
+            rate(node_network_receive_errs_total{job=~".+-node-exporter"}[2m])
+            /
+            rate(node_network_receive_packets_total{job=~".+-node-exporter"}[2m])
+            > 0.01
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Network interface is reporting many receive errors"
+            description: "{{ $labels.instance }} interface {{ $labels.device }} has a receive-error rate above 1% for over an hour."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodenetworkreceiveerrs
+        - alert: NodeNetworkTransmitErrs
+          expr: |
+            rate(node_network_transmit_errs_total{job=~".+-node-exporter"}[2m])
+            /
+            rate(node_network_transmit_packets_total{job=~".+-node-exporter"}[2m])
+            > 0.01
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Network interface is reporting many transmit errors"
+            description: "{{ $labels.instance }} interface {{ $labels.device }} has a transmit-error rate above 1% for over an hour."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodenetworktransmiterrs
+        - alert: NodeHighNumberConntrackEntriesUsed
+          expr: |
+            node_nf_conntrack_entries{job=~".+-node-exporter",job!="opnsense-node-exporter"}
+            /
+            node_nf_conntrack_entries_limit{job=~".+-node-exporter",job!="opnsense-node-exporter"}
+            > 0.75
+          labels:
+            severity: warning
+          annotations:
+            summary: "Conntrack table is nearing capacity"
+            description: "{{ $labels.instance }} is using {{ $value | humanizePercentage }} of its conntrack entries."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodehighnumberconntrackentriesused
+        - alert: NodeTextFileCollectorScrapeError
+          expr: node_textfile_scrape_error{job=~".+-node-exporter"} == 1
+          labels:
+            severity: warning
+          annotations:
+            summary: "Node Exporter text-file collector failed to scrape"
+            description: "The text-file collector on {{ $labels.instance }} reported a scrape error."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodetextfilecollectorscrapeerror
+        - alert: NodeClockSkewDetected
+          expr: |
+            (
+              node_timex_offset_seconds{job=~".+-node-exporter",job!="opnsense-node-exporter"} > 0.05
+              and
+              deriv(node_timex_offset_seconds{job=~".+-node-exporter",job!="opnsense-node-exporter"}[5m]) >= 0
+            )
+            or
+            (
+              node_timex_offset_seconds{job=~".+-node-exporter",job!="opnsense-node-exporter"} < -0.05
+              and
+              deriv(node_timex_offset_seconds{job=~".+-node-exporter",job!="opnsense-node-exporter"}[5m]) <= 0
+            )
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Clock skew detected"
+            description: "Clock at {{ $labels.instance }} is out of sync by more than 0.05 seconds; check time synchronization."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodeclockskewdetected
+        - alert: NodeClockNotSynchronising
+          expr: |
+            min_over_time(node_timex_sync_status{job=~".+-node-exporter",job!="opnsense-node-exporter"}[5m]) == 0
+            and
+            node_timex_maxerror_seconds{job=~".+-node-exporter",job!="opnsense-node-exporter"} >= 16
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Clock is not synchronising"
+            description: "Clock at {{ $labels.instance }} is not synchronising; check NTP configuration."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodeclocknotsynchronising
+        - alert: NodeFileDescriptorLimit
+          expr: |
+            node_filefd_allocated{job=~".+-node-exporter",job!="opnsense-node-exporter"}
+            * 100
+            /
+            node_filefd_maximum{job=~".+-node-exporter",job!="opnsense-node-exporter"}
+            > 70
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Kernel is predicted to exhaust file descriptors"
+            description: "File descriptors on {{ $labels.instance }} are at {{ printf \"%.2f\" $value }}% of the limit."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodefiledescriptorlimit
+        - alert: NodeFileDescriptorLimit
+          expr: |
+            node_filefd_allocated{job=~".+-node-exporter",job!="opnsense-node-exporter"}
+            * 100
+            /
+            node_filefd_maximum{job=~".+-node-exporter",job!="opnsense-node-exporter"}
+            > 90
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Kernel is predicted to exhaust file descriptors"
+            description: "File descriptors on {{ $labels.instance }} are at {{ printf \"%.2f\" $value }}% of the limit."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodefiledescriptorlimit
+        - alert: NodeSystemSaturation
+          expr: |
+            node_load1{job=~".+-node-exporter"}
+            /
+            count without (cpu, mode) (node_cpu_seconds_total{job=~".+-node-exporter",mode="idle"})
+            > 2
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "System load per core is very high"
+            description: "Load per core on {{ $labels.instance }} has exceeded 2 for 15 minutes."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodesystemsaturation
+        - alert: NodeMemoryMajorPagesFaults
+          expr: rate(node_vmstat_pgmajfault{job=~".+-node-exporter",job!="opnsense-node-exporter"}[5m]) > 500
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Memory major page faults are occurring at a high rate"
+            description: "{{ $labels.instance }} has had more than 500 major page faults per second for 15 minutes."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodememorymajorpagesfaults
+        - alert: NodeMemoryHighUtilization
+          expr: |
+            100
+            -
+            (
+              node_memory_MemAvailable_bytes{job=~".+-node-exporter",job!="opnsense-node-exporter"}
+              /
+              node_memory_MemTotal_bytes{job=~".+-node-exporter",job!="opnsense-node-exporter"}
+              * 100
+            )
+            > 90
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Host is running out of memory"
+            description: "Memory utilization on {{ $labels.instance }} has been above 90% for 15 minutes."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodememoryhighutilization
+        - alert: NodeDiskIOSaturation
+          expr: |
+            rate(node_disk_io_time_weighted_seconds_total{
+              job=~".+-node-exporter",
+              job!="opnsense-node-exporter",
+              device=~"(/dev/)?(mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|md.+|dasd.+)"
+            }[5m]) > 10
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Disk I/O queue is high"
+            description: "Disk I/O queue on device {{ $labels.device }} at {{ $labels.instance }} has been above 10 for 30 minutes."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodediskiosaturation
+        - alert: NodeNetworkInterfaceFlapping
+          expr: |
+            changes(node_network_up{
+              job=~".+-node-exporter",
+              job!="opnsense-node-exporter",
+              device!~"veth.+"
+            }[2m]) > 2
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Network interface is frequently changing state"
+            description: "Interface {{ $labels.device }} at {{ $labels.instance }} has changed state more than twice in 2 minutes."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/general/nodenetworkinterfaceflapping

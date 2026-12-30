@@ -3,4 +3,5 @@ kind: Kustomization
 
 resources:
   - availability.yaml
+  - external-node.yaml
   - proxmox-hardware.yaml
