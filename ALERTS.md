@@ -232,9 +232,21 @@ alert variants described below.
 | `ProxmoxNvmeCriticalWarning` | `smartctl_device_critical_warning{instance="192.168.10.2:9633"} > 0` | 5m | critical |
 | `ProxmoxNvmeMediaErrors` | `smartctl_device_media_errors{instance="192.168.10.2:9633"} > 0` | 5m | critical |
 | `ProxmoxHddPendingSectors` | `smartctl_device_attribute{instance="192.168.10.2:9633",attribute_id="197",attribute_value_type="raw"} > 0` | 5m | warning |
-| `ProxmoxCpuTemperatureHigh` | `node_thermal_zone_temp{instance="192.168.10.2:9100",type="x86_pkg_temp"} >= 95` | 5m | critical |
+| `ProxmoxCpuTemperatureHigh` | `node_thermal_zone_temp{instance="192.168.10.2:9100",type="x86_pkg_temp"} >= 90` | 5m | critical |
 | `ProxmoxNvmeTemperatureHigh` | `smartctl_device_temperature{instance="192.168.10.2:9633",device=~"nvme.*",temperature_type="current"} >= 80` | 5m | critical |
-| `ProxmoxHddTemperatureHigh` | `smartctl_device_temperature{instance="192.168.10.2:9633",device!~"nvme.*",temperature_type="current"} >= 60` | 5m | critical |
+| `ProxmoxHddTemperatureHigh` | `smartctl_device_temperature{instance="192.168.10.2:9633",device!~"nvme.*",temperature_type="current"} >= 55` | 5m | critical |
+| `ProxmoxGuestNotBackedUp` | `pve_not_backed_up_info{id!~"lxc/(104|111|117)"} == 1` | 10m | warning |
+| `ProxmoxStoragePoolCapacityHigh` | `pve_disk_usage_bytes / pve_disk_size_bytes > 0.8`, for `id="storage/pve/local-lvm"` | 15m | warning |
+| `ProxmoxStoragePoolCapacityHigh` | `pve_disk_usage_bytes / pve_disk_size_bytes > 0.9`, for `id="storage/pve/local-lvm"` | 15m | critical |
+| `PostgresLongIdleTransaction` | `pg_stat_activity_max_tx_duration{state="idle in transaction"} > 900` | 5m | warning |
+| `PostgresConnectionsNearCapacity` | `sum by (job, instance) (pg_stat_database_numbackends) / on (job, instance) pg_settings_max_connections > 0.8` | 5m | warning |
+| `PostgresConnectionsNearCapacity` | `sum by (job, instance) (pg_stat_database_numbackends) / on (job, instance) pg_settings_max_connections > 0.9` | 5m | critical |
+| `ElasticsearchClusterRed` | `elasticsearch_cluster_health_status{color="red"} == 1` | 5m | critical |
+| `ElasticsearchDataDiskNearLowWatermark` | `elasticsearch_filesystem_data_available_bytes / elasticsearch_filesystem_data_size_bytes < 0.15` | 5m | warning |
+| `ElasticsearchDataDiskNearHighWatermark` | `elasticsearch_filesystem_data_available_bytes / elasticsearch_filesystem_data_size_bytes < 0.10` | 5m | critical |
+| `RabbitMQMemoryWatermarkAlarm` | `rabbitmq_alarms_memory_used_watermark == 1` | 2m | critical |
+| `RabbitMQDiskWatermarkAlarm` | `rabbitmq_alarms_free_disk_space_watermark == 1` | 2m | critical |
+| `JenkinsSelectedJobLastBuildUnsuccessful` | `default_jenkins_builds_last_build_result{jenkins_job=~"telegram-server|physique-tracker|application-tracker|finance-tracker|reminder-bot"} == 0` | 5m | warning |
 
 ## Assessment of the Helm-provided rules
 
@@ -261,63 +273,76 @@ the API server, then keep the corresponding component alerts.
 
 ### Alertmanager configuration issues
 
+- `InfoInhibitor` is a sentinel, not the underlying cause. Keep its chart rule,
+  add a child route matching `alertname = "InfoInhibitor"` to the `null`
+  receiver, and add an inhibit rule with source `severity =~ "warning|critical"`,
+  target `severity = "info"`, and `equal: [namespace]`. This is the intended
+  same-namespace behavior: the sentinel itself stays out of Telegram, and an
+  info alert is suppressed only while a warning/critical alert exists in that
+  namespace. Standalone info alerts still reach Telegram as their real alert
+  names, so their summaries identify what needs attention without requiring a
+  Prometheus query. Do not route all `severity: info` alerts to null unless the
+  deliberate policy is to discard all standalone info notifications too.
+- Until that routing and inhibition are applied, identify the current source
+  alerts with `ALERTS{severity="info"} == 1` and inspect their `alertname`,
+  `namespace`, and `alertstate` labels. `InfoInhibitor` itself has severity
+  `none`, which is why its Telegram message does not explain the underlying
+  info alert.
 - `Watchdog` is explicitly routed to the `null` receiver in
-  `apps/infrastructure/kube-prometheus-stack/values.yaml`. It therefore cannot
-  notify Telegram or an external dead-man's-switch service. Keep the rule only
-  if a separate external system checks its presence; otherwise route it to an
-  out-of-band heartbeat monitor so a broken Prometheus/Alertmanager path is
-  detectable.
-- The same values file has no `inhibit_rules`, and it does not route
-  `InfoInhibitor` to `null`. The chart's `InfoInhibitor` rule is intended to
-  suppress info alerts when a warning/critical alert exists for that namespace.
-  As configured, info alerts (and potentially `InfoInhibitor` itself) can reach
-  Telegram. Add the intended inhibition/null route, or deliberately route
-  informational alerts away from Telegram.
+  `apps/infrastructure/kube-prometheus-stack/values.yaml`. Route it instead to
+  an external dead-man's-switch/heartbeat receiver, not Telegram, and set its
+  repeat interval shorter than that monitor's timeout (with enough grace for
+  normal notification delays). The monitor should be outside the cluster's
+  failure domain. An in-cluster Blackbox probe of Alertmanager's health endpoint
+  is useful as a separate availability check, but it does not confirm that
+  Alertmanager delivered a notification or that Telegram received it. For
+  Telegram end-to-end assurance, a canary must traverse the Telegram route and
+  have receipt checked independently.
 - Alertmanager currently has 1 desired and 1 available replica. That is a
   reasonable homelab tradeoff, but it leaves notification handling dependent
-  on one instance; paired with `Watchdog` going to `null`, an independent
-  dead-man's-switch check is especially important.
+  on one instance, making an external heartbeat check especially important.
 
 ## Coverage gaps and additions to consider
 
 Recommendations are grouped by operational value, not implementation order.
 On 2026-12-30, read-only GETs were made to the metrics paths configured in
 `apps/infrastructure/prometheus-external`. Metric names and aggregate values
-are recorded below; metric labels were not collected. Vault was skipped because
-its metrics endpoint requires authentication. These are point-in-time samples,
+are recorded below. A later PVE endpoint check also recorded guest IDs and
+storage IDs for backup and capacity rules. Vault was skipped because its
+metrics endpoint requires authentication. These are point-in-time samples,
 not alert rules or threshold decisions.
 
 ### Live exporter findings (2026-12-30)
 
 | Component | Observed metrics and values | Alerting implication |
 | --- | --- | --- |
-| Proxmox | `pve_not_backed_up_total` is `3`; `pve_not_backed_up_info` has 3 series. | Strong evidence for a backup-coverage alert, after checking whether those guests are intentionally excluded. This metric detects guests not covered by any backup job; it does not prove that recent backups succeeded or can be restored. |
+| Proxmox | `pve_not_backed_up_total` is `3`; `pve_not_backed_up_info` identifies `lxc/104`, `lxc/111`, and `lxc/117`. User confirmed these three guests do not need backups. `local-lvm` is about 54.7% full in the checked sample. | `ProxmoxGuestNotBackedUp` warns for uncovered guests other than the three intentional exclusions. Storage capacity alerts cover `local-lvm`, which has no corresponding host filesystem; `local` and `hdd-storage` are covered by node-exporter filesystem alerts. Backup coverage does not prove recent backup success or restorability. |
 | External node-exporters | All 17 checked external node-exporter targets expose `node_filesystem_avail_bytes`, `node_filesystem_files_free`, and `node_filesystem_readonly`. The Vault host's node-exporter was not queried. Current minimum free space is 10.4%; minimum free inodes are 60%. | Filesystem-space and inode alerts are available across these hosts; none currently meets the direct 5%/3% thresholds. Predictive alerts depend on Prometheus's six-hour trend. |
 | Other external host-health metrics | All 17 checked targets expose network error/packet counters, CPU/load, and the textfile scrape-error metric. Sixteen expose conntrack, clock, file-descriptor, memory/page-fault, disk-I/O, and interface-up metrics; OPNsense lacks those Linux-specific families. None exposes RAID, systemd-unit, or bonding metrics. | Extend general host alerts only where their metric families exist. Conntrack/textfile alerts are conditional on the corresponding feature being used; don't add RAID/systemd/bonding rules for targets with no series. |
-| PostgreSQL | `pg_up` is `1`; `max_connections` is `100`, and observed backends peak at `8`. `pg_stat_activity_max_tx_duration{state="idle in transaction"}` reaches `229188` seconds (about 63.7 hours). | Connection saturation is not a current problem. Investigate the very long idle transaction and add one sustained-age alert if it is not intentional; its duration may retain old snapshots or locks. |
-| Kafka and Kafka Connect | One Kafka broker; `underreplicatedpartitions` is `0`. Consumer-group lag peaks at `8`. Connect reports 1 connector/task running, 0 failed tasks, and 0 offset-commit failure percentage. | Alert on sustained lag only for groups with a processing objective, and on failed/non-running tasks for required connectors. A single broker has no broker-failure redundancy even while replication metrics are healthy. |
-| RabbitMQ | Memory and disk watermark alarm metrics are both `0`; queue depth is `31`. | Alert on an active resource alarm and on sustained growth/stuck backlog for important queues, not on a one-time nonzero queue depth. |
-| Elasticsearch | One data node, 92 active primary shards, 18 unassigned shards; data path has about 11.6 GB available of 21.0 GB. | With one node, unassigned replica shards may be expected. Alert on red health or unavailable primaries and data-path exhaustion; do not alert merely because unassigned-shard count is nonzero. |
-| SMART and Jenkins | Both SMART devices report healthy; NVMe critical warning and media errors are `0`, temperatures are 46–49°C. All 7 Jenkins last-build-result series report success. | Existing SMART alerts cover the useful disk-health signals; no additional temperature/drive alert is indicated by this snapshot. A failure alert on the last result is useful only for Jenkins jobs whose failures need action. |
+| PostgreSQL | `pg_up` is `1`; `pg_settings_max_connections` is `100`. A later sample summed `pg_stat_database_numbackends` to `24` across databases. The exporter reported a maximum idle-in-transaction age of `229188` seconds (about 63.7 hours). Direct inspection found PID `1268287` in `physique-tracker-prod`, user `physique_tracker_prod`, from `192.168.30.103`, idle for about 2 days 16 hours with `backend_xmin=21750`; `application_name` was blank and its last query was `SELECT pg_try_advisory_lock($1)`. | `PostgresLongIdleTransaction` warns above 900 seconds for 5 minutes. `PostgresConnectionsNearCapacity` warns above 80% and is critical above 90% for 5 minutes. The sampled connection use was about 24%; no connection alert is currently expected. The last query alone does not prove why the advisory lock was used. |
+| Kafka and Kafka Connect | One Kafka broker; under-replicated partitions and offline replicas are `0`. The `elasticsearch-sink` connector has 1 running, 0 paused, failed, or unassigned tasks, and 0 offset-commit failure percentage. The `otel-log-transformer` / `logs` and `connect-elasticsearch-sink` / `logs-flat` consumer groups both currently have lag `0`; an earlier sample peaked at `8`. | Rules now cover replica health, these required log-pipeline consumers, and the Elasticsearch sink connector. A 30-minute sustained backlog is the initial log-delay tolerance assumption; one broker still has no broker-failure redundancy. |
+| RabbitMQ | Memory and disk watermark alarm metrics are both `0`; aggregate queue-ready depth is `31`, with no per-queue labels in the checked metrics. | Alert on active resource alarms. Do not alert on aggregate/nonzero queue depth; no per-queue processing expectations were identified for a targeted backlog rule. |
+| Elasticsearch | Health is yellow (`red=0`, `yellow=1`), with 92 active primary shards and 18 unassigned shards. The data path has about 11.6 GB available of 21.0 GB (about 55% free). No custom watermark override was found in the checked-in config or exposed metrics. | Red health catches unavailable primaries; do not alert on unassigned-shard count because replicas are expected on this single-node cluster. Disk alerts use Elasticsearch's default 85% low / 90% high used-space watermarks (15% / 10% free); the 95% flood-stage threshold is beyond the critical alert. Adjust if runtime settings override defaults. |
+| SMART and Jenkins | Both SMART devices report healthy; NVMe critical warning and media errors are `0`, temperatures are 46–49°C. All 7 Jenkins last-build-result series report success. The 5 app-named jobs are selected; the 2 `agent-*` test jobs are excluded. | Existing SMART alerts cover the useful disk-health signals. Alert on unsuccessful last results for the selected application jobs; no backup job appears in the current exporter series. |
 
 ### Recommended additions by component
 
-The external node-health rules below are now configured as custom rules; they
-leave the Helm chart's Kubernetes-only rules in place. Other entries remain
-candidates, not changes to the Helm chart. Prioritize the first two; add the
-others only for workloads whose failure would require action.
+The external node-health, Proxmox, PostgreSQL, Kafka, Elasticsearch, RabbitMQ,
+and Jenkins rules described as configured below are custom rules; they leave
+the Helm chart's Kubernetes-only rules in place. Other entries remain
+candidates. Add them only for workloads whose failure would require action.
 
 | Component | Priority | Alert to add |
 | --- | --- | --- |
-| **Proxmox** | Very high | Warn when `pve_not_backed_up_total > 0` for 10 minutes, after confirming the three currently uncovered guests are meant to be backed up. Add storage-pool capacity alerts from the storage-specific `pve_disk_usage_bytes` / `pve_disk_size_bytes` series if not covered by host filesystem rules. Add a separate stale/failed-backup alert only after exposing last-success time or job status; coverage alone does not establish backup freshness. |
-| **PostgreSQL** | Very high | Warn when `pg_stat_activity_max_tx_duration{state="idle in transaction"} > 900` for 5 minutes. The current maximum is about 63.7 hours, so investigate that session first. Do not add a connection-saturation alert yet: observed backends peak at 8 against `max_connections=100`. |
+| **Proxmox** | Configured; pending GitOps sync | `proxmox-backup.yaml` defines `ProxmoxGuestNotBackedUp` (10m, excluding intentionally unbacked-up guests `lxc/104`, `lxc/111`, and `lxc/117`). `proxmox-hardware.yaml` defines `ProxmoxStoragePoolCapacityHigh` (warning above 80%, critical above 90% for `storage/pve/local-lvm`, the pool not covered by a host filesystem metric). The `local` and `hdd-storage` stores are already represented by filesystem alerts. No separate stale/failed-backup alert was added because no last-success/job-status metric was confirmed. |
+| **PostgreSQL** | Configured; pending GitOps sync | `postgresql.yaml` defines `PostgresLongIdleTransaction` and `PostgresConnectionsNearCapacity` (warning above 80%, critical above 90%, each held 5 minutes). Current sampled use is about 24 of 100 connections; the saturation rules are proactive guardrails. Investigate the observed long-idle application session separately. |
 | **External host filesystems** | Configured; pending GitOps sync | `external-node.yaml` adds the four space and four inode alert variants for external `*-node-exporter` jobs; the chart's stock rules remain for `job="node-exporter"`. The shared direct 5% warning now includes PVE; its duplicate PVE-specific warning was removed. |
 | **External host health** | Configured where supported; pending GitOps sync | `external-node.yaml` adds network errors, conntrack, textfile scrape errors, clock, file descriptor, system load, memory pressure, disk-I/O, and interface-flapping alerts. OPNsense is excluded from Linux-only metric families. CPU-high-usage (`info`) is not copied; RAID, systemd, and bonding rules were omitted because no checked external target exposes those metrics. |
-| **Kafka Connect** | High | Alert when a required connector has failed or unassigned tasks (`kafka_connect_connect_worker_metrics_connector_failed_task_count`, `kafka_connect_connect_worker_metrics_connector_unassigned_task_count`) and when `kafka_connect_connector_task_metrics_offset_commit_failure_percentage` remains above zero. Restrict to required connectors and allow for intentionally paused tasks. The current exporter reports one running task and no failed tasks. |
-| **Kafka** | High | Alert on sustained `kafka_server_replicamanager_underreplicatedpartitions` / `kafka_server_replicamanager_offlinereplicacount` and sustained `kafka_consumergroup_lag_sum` for explicitly important consumer groups. Set lag thresholds from each pipeline's delay tolerance; the current observed lag peaks at 8, which is not by itself a reason to page. One broker means there is no broker-failure redundancy. |
-| **Elasticsearch** | High | Alert on red `elasticsearch_cluster_health_status` or unavailable primaries, and on `elasticsearch_filesystem_data_available_bytes` approaching the configured disk watermarks relative to `elasticsearch_filesystem_data_size_bytes`. Do not alert on any unassigned shard: this single-node cluster currently has 18 unassigned shards, which may be replicas. |
-| **RabbitMQ** | High | Alert when `rabbitmq_alarms_memory_used_watermark` or `rabbitmq_alarms_free_disk_space_watermark` is `1`. For queues, alert on sustained growth or a stuck backlog only for queues with a defined processing expectation; do not alert on a raw nonzero depth. |
-| **Jenkins** | Medium | Alert when `default_jenkins_builds_last_build_result` indicates failure for selected deployment/backup jobs. All 7 current last-build-result series report success; the lifetime failed-build counter is not a suitable failure alert. |
+| **Kafka Connect** | Configured; pending GitOps sync | `kafka-connect.yaml` alerts on failed tasks, unassigned tasks, and sustained offset-commit failures for the required `elasticsearch-sink` connector. Unassigned-task alerts are suppressed while the connector reports paused tasks. All three conditions hold for 5 minutes. |
+| **Kafka** | Configured; pending GitOps sync | `kafka.yaml` warns on under-replicated partitions and goes critical on offline replicas after 5 minutes. It also warns if either required log consumer group (`otel-log-transformer` on `logs`, `connect-elasticsearch-sink` on `logs-flat`) has any lag for 30 minutes. The 30-minute persistence window is an initial delay-tolerance assumption; current lag is zero and an earlier peak of 8 did not persist. One broker has no broker-failure redundancy. |
+| **Elasticsearch** | Configured; pending GitOps sync | `elasticsearch.yaml` alerts on red cluster health and data-disk free space below 15% (warning) / 10% (critical), using default 85%/90% used-space watermarks because no custom override was found in checked-in config or exporter metrics. Red health catches unavailable primaries; unassigned shards are intentionally not alerted on for this single-node cluster. |
+| **RabbitMQ** | Configured; pending GitOps sync | `rabbitmq.yaml` raises critical alerts when either memory or free-disk watermark alarm remains active for 2 minutes. No queue backlog alert was added: current queue metrics are aggregate without per-queue labels, and no queue processing SLO was identified. |
+| **Jenkins** | Configured; pending GitOps sync | `jenkins.yaml` warns if the last result is unsuccessful for the selected application jobs (`telegram-server`, `physique-tracker`, `application-tracker`, `finance-tracker`, `reminder-bot`) for 5 minutes. The two `agent-*` test jobs and any backup jobs are not selected; no backup job is exposed by the current metric series. |
 | **Cilium/Hubble** | High, after metric check | Add sustained dataplane-drop and DNS-failure/latency alerts after confirming the exact loaded metric series in Prometheus. Target-up alerts already cover basic scrape availability. |
 | **Pi-hole / OPNsense / Headscale** | Conditional | Keep availability checks. Add DNS failure-rate, gateway/WAN, or Headscale database/API-key-expiry alerts only after verifying the relevant metric semantics and which failures need an action; the inspected OPNsense endpoint exposed packet-filter counters, not a clear gateway-health signal. |
 
@@ -326,10 +351,11 @@ others only for workloads whose failure would require action.
 | Area | Current evidence | Recommended addition or change |
 | --- | --- | --- |
 | **Node storage and host coverage** | Kubelet alerts detected a real `imagefs.available` eviction on `k8s-worker-01`. Helm node-exporter alerts select only `job="node-exporter"`; external jobs now have filesystem/inode rules in the custom rule set. | Keep `KubeNodePressure`/`KubeNodeEviction`. Add an early warning for Kubernetes image/ephemeral storage that reflects observed eviction thresholds. Consider external memory/CPU rules only where they are actionable and baselined. |
-| **Alert delivery path** | Alertmanager is 1/1 replica. `Watchdog` fires but is routed to `null`; `InfoInhibitor` fires twice and the checked-in config has no inhibition rules or null route for it. | Configure Watchdog to reach an independent dead-man's-switch outside this Alertmanager. Configure the intended InfoInhibitor/null routing and severity inhibition, or explicitly route info alerts away from Telegram. Consider raising actionable node pressure/eviction alerts above `info`. |
-| **Backup coverage and freshness** | Proxmox exposes `pve_not_backed_up_total`, currently `3`. No metric was confirmed for backup-job success age or restore testing. | First add a warning when a backup-required guest is not covered by any job; exempt only intentionally disposable guests. Separately expose job failure and age of last successful backup against the recovery-point objective, and periodically test restores. |
-| **PostgreSQL transaction health** | `pg_stat_activity_max_tx_duration{state="idle in transaction"}` currently reaches about 63.7 hours. Connection use is low (up to 8 of 100). | Investigate the current long-lived transaction. Add one warning for an idle transaction exceeding an actionable age (for example 15 minutes, sustained for 5 minutes); do not add a connection-saturation alert until usage warrants it. |
-| **Data and observability pipeline health** | Exporters expose RabbitMQ alarm/queue metrics, Kafka broker and consumer-lag metrics, Kafka Connect task metrics, and Elasticsearch health/filesystem metrics. Current sample: no RabbitMQ memory/disk alarm, one running Connect task, Kafka lag up to 8, and one Elasticsearch data node. | Alert on RabbitMQ resource alarms and sustained backlog for important queues; failed/non-running Kafka Connect tasks; sustained lag for selected consumer groups; and Elasticsearch red health/data-path exhaustion. Because Elasticsearch is single-node, do not treat all unassigned replicas as failure. Add OTel Collector/transformer queue or export-failure alerts only after confirming their metrics from Prometheus. |
+| **Alert delivery path** | Alertmanager is 1/1 replica. `Watchdog` is routed to `null`; `InfoInhibitor` fires twice and is currently reaching Telegram. | Route `InfoInhibitor` to null and inhibit `severity: info` only when `warning`/`critical` is firing in the same namespace; standalone info alerts then arrive under their own names. Route Watchdog to an external dead-man's switch with a repeat interval shorter than its timeout. Blackbox health probes are complementary, not delivery confirmation. Consider raising actionable node pressure/eviction alerts above `info`. |
+| **Backup coverage and freshness** | Proxmox exposes three uncovered guests (`lxc/104`, `lxc/111`, `lxc/117`), all confirmed as not requiring backups. No metric was confirmed for backup-job success age or restore testing. | Alert on any future uncovered guest except those three intentional exclusions. Separately expose job failure and age of last successful backup against the recovery-point objective, and periodically test restores. |
+| **PostgreSQL transaction health** | `pg_stat_activity_max_tx_duration{state="idle in transaction"}` reached about 63.7 hours. The investigated backend was idle for about 2 days 16 hours and had `backend_xmin=21750`; latest total connection use was 24 of 100. | `PostgresLongIdleTransaction` warns above 15 minutes for 5 minutes. Investigate the application session and its locks. |
+| **PostgreSQL connection capacity** | `pg_settings_max_connections` is `100`; a current sample summed `pg_stat_database_numbackends` to `24`. | `PostgresConnectionsNearCapacity` warns above 80% and is critical above 90%, sustained for 5 minutes. |
+| **Data and observability pipeline health** | Exporters expose RabbitMQ alarm/queue metrics, Kafka broker and consumer-lag metrics, Kafka Connect task metrics, and Elasticsearch health/filesystem metrics. Current sample: no RabbitMQ memory/disk alarm, one running Connect task, no Kafka consumer lag, and one Elasticsearch data node. | Kafka, Kafka Connect, Elasticsearch, RabbitMQ resource-alarm, and selected Jenkins-job alerts are configured. Do not treat Elasticsearch's expected unassigned replicas or RabbitMQ's aggregate nonzero queue depth as failures. Add queue/transformer backlog alerts only after defining queue-specific delay objectives and exposing suitable metrics. |
 
 ### High value
 
@@ -337,7 +363,7 @@ others only for workloads whose failure would require action.
 | --- | --- | --- |
 | **Cilium and Hubble behavior** | Cilium agent, Envoy, Operator, and Hubble targets are currently `up`; Hubble DNS/drop/TCP/flow/ICMP/HTTP metrics are enabled, but there are no dedicated rules. | Alert on sustained packet drops, Cilium agent/operator unavailability, and Hubble DNS errors/latency or flow-loss signals. Generic target health already covers basic scrape outages; focus new rules on dataplane degradation. |
 | **Application service levels** | `OBS.md` says only `telegram-server` has completed OTel instrumentation; blackbox checks cover endpoint reachability for many services. | For user-critical applications, add request error-rate and latency alerts from application metrics, plus failed/stalled background work where applicable. Keep blackbox probes as external availability checks; they cannot detect an endpoint that responds successfully while its business operation is failing. |
-| **Service-specific health** | Software exporters are listed for PVE, OPNsense, PostgreSQL, Kafka, Pi-hole, Jenkins, Elasticsearch, Headscale, RabbitMQ, and Vault; Prometheus rules do not currently use their internal health metrics. | Add only the checks tied to a real response: Vault sealed/unhealthy; Elasticsearch red/unassigned shards; Pi-hole query failures; OPNsense WAN/gateway health; PVE guest/backup state; and replication/consumer lag where those features are used. Confirm exporter metric names first. |
+| **Service-specific health** | Exporter-based alerts are now configured for PostgreSQL, Kafka/Kafka Connect, Elasticsearch, RabbitMQ resource alarms, and selected Jenkins jobs. Pi-hole, OPNsense, Headscale, and Vault still have no service-specific rules here. | Add only checks tied to a real response: Vault sealed/unhealthy; Pi-hole query failures; OPNsense WAN/gateway health; and Headscale service/database health. Confirm metric semantics and actionable thresholds first. |
 
 ### Medium value
 
@@ -380,8 +406,8 @@ targets, loaded rules, and metric series before removing or adding rules.
 
 | Alert | State / observed detail | Assessment |
 | --- | --- | --- |
-| `Watchdog` | Firing, as expected. | Its route goes to `null`, so it is not testing delivery to Telegram or an external heartbeat receiver. |
-| `InfoInhibitor` | Two firing instances (one in `monitoring`, one without a namespace label). | The values file has no inhibit rules and does not route this alert to `null`; informational alerts are not currently being inhibited as the rule intends. |
+| `Watchdog` | Firing, as expected. | Its route goes to `null`, so it does not test any external notification path. Send it to an external heartbeat receiver; use an external monitor rather than relying only on an in-cluster Blackbox probe. |
+| `InfoInhibitor` | Two firing instances (one in `monitoring`, one without a namespace label). | This is the sentinel, not the cause. Route it to null and inhibit info alerts only when a warning/critical alert is firing in the same namespace. Until then, query `ALERTS{severity="info"} == 1` to see active underlying alerts and their states. |
 | `KubeNodePressure` | Initially pending on `k8s-worker-01` with `DiskPressure=True` and a `disk-pressure:NoSchedule` taint. At the follow-up check, `DiskPressure=False` and `Ready=True`; kubelet had reported 5.34 GB available of 31.49 GB. Node-exporter showed `/` about 16.94% free and `/boot/efi` about 92.81% free. | The node condition recovered after the eviction/reclaim episode. The built-in node-exporter thresholds were not expected to fire at the sampled `/` free percentage; retain the kubelet pressure alert. |
 | `KubeNodeEviction` | Still firing on `k8s-worker-01` after `DiskPressure` cleared; eviction signal is `imagefs.available`. Node events report `EvictionThresholdMet`, and the pod listing contains many evicted Argo CD notification-controller, Prometheus Operator, and reminder-bot pods. | Expected to remain active briefly: the rule is `rate(kubelet_evictions[15m]) > 0` with `for: 0s`, so it records recent evictions even after the node condition clears. Keep it; investigate the storage cause and review evicted-pod cleanup separately. |
 

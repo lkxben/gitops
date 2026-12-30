@@ -1,0 +1,42 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kafka-connect-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: kafka-connect-health
+      rules:
+        - alert: KafkaConnectConnectorFailedTasks
+          expr: kafka_connect_connect_worker_metrics_connector_failed_task_count{connector="elasticsearch-sink"} > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Kafka Connect connector has failed tasks"
+            description: "Connector {{ $labels.connector }} has {{ $value }} failed tasks."
+        - alert: KafkaConnectConnectorUnassignedTasks
+          expr: |
+            (
+              kafka_connect_connect_worker_metrics_connector_unassigned_task_count{connector="elasticsearch-sink"} > 0
+            )
+            unless on (connector)
+            (
+              kafka_connect_connect_worker_metrics_connector_paused_task_count{connector="elasticsearch-sink"} > 0
+            )
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Kafka Connect connector has unassigned tasks"
+            description: "Connector {{ $labels.connector }} has unassigned tasks while not intentionally paused."
+        - alert: KafkaConnectOffsetCommitFailures
+          expr: kafka_connect_connector_task_metrics_offset_commit_failure_percentage{connector="elasticsearch-sink"} > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Kafka Connect task is failing offset commits"
+            description: "Connector {{ $labels.connector }} task {{ $labels.task }} has had offset-commit failures for 5 minutes."

@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: jenkins-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: jenkins-job-health
+      rules:
+        - alert: JenkinsSelectedJobLastBuildUnsuccessful
+          expr: |
+            default_jenkins_builds_last_build_result{
+              jenkins_job=~"telegram-server|physique-tracker|application-tracker|finance-tracker|reminder-bot"
+            } == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Selected Jenkins job's last build did not succeed"
+            description: "Jenkins job {{ $labels.jenkins_job }} has a last-build result indicating failure, not built, or aborted."

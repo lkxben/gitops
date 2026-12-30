@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: proxmox-backup-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: proxmox-backup
+      rules:
+        - alert: ProxmoxGuestNotBackedUp
+          expr: pve_not_backed_up_info{id!~"lxc/(104|111|117)"} == 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "PVE guest is not covered by a backup job"
+            description: "PVE guest {{ $labels.id }} is not covered by any backup job for 10 minutes."

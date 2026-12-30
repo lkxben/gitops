@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: rabbitmq-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: rabbitmq-resource-alarms
+      rules:
+        - alert: RabbitMQMemoryWatermarkAlarm
+          expr: rabbitmq_alarms_memory_used_watermark == 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "RabbitMQ memory watermark alarm is active"
+            description: "RabbitMQ has held its memory resource alarm for 2 minutes and may be flow-controlling publishers."
+        - alert: RabbitMQDiskWatermarkAlarm
+          expr: rabbitmq_alarms_free_disk_space_watermark == 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "RabbitMQ free-disk watermark alarm is active"
+            description: "RabbitMQ has held its free-disk resource alarm for 2 minutes."

@@ -1,0 +1,45 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kafka-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: kafka-broker-health
+      rules:
+        - alert: KafkaUnderReplicatedPartitions
+          expr: kafka_server_replicamanager_underreplicatedpartitions > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Kafka has under-replicated partitions"
+            description: "Kafka has {{ $value }} under-replicated partitions for 5 minutes."
+        - alert: KafkaOfflineReplicas
+          expr: kafka_server_replicamanager_offlinereplicacount > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Kafka has offline replicas"
+            description: "Kafka has {{ $value }} offline replicas for 5 minutes."
+    - name: kafka-log-consumer-health
+      rules:
+        - alert: KafkaLogConsumerLagPersisting
+          expr: kafka_consumergroup_lag_sum{consumergroup="otel-log-transformer",topic="logs"} > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "OTel log transformer has a sustained Kafka backlog"
+            description: "Consumer group {{ $labels.consumergroup }} has a backlog of {{ $value }} messages on topic {{ $labels.topic }} for 30 minutes."
+        - alert: KafkaLogConsumerLagPersisting
+          expr: kafka_consumergroup_lag_sum{consumergroup="connect-elasticsearch-sink",topic="logs-flat"} > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Elasticsearch sink has a sustained Kafka backlog"
+            description: "Consumer group {{ $labels.consumergroup }} has a backlog of {{ $value }} messages on topic {{ $labels.topic }} for 30 minutes."

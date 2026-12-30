@@ -1,0 +1,51 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: elasticsearch-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: elasticsearch-cluster-health
+      rules:
+        - alert: ElasticsearchClusterRed
+          expr: elasticsearch_cluster_health_status{color="red"} == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Elasticsearch cluster is red"
+            description: "Cluster {{ $labels.cluster }} is red; one or more primary shards may be unavailable."
+        - alert: ElasticsearchDataDiskNearLowWatermark
+          expr: |
+            (
+              elasticsearch_filesystem_data_available_bytes{es_data_node="true"}
+              /
+              elasticsearch_filesystem_data_size_bytes{es_data_node="true"}
+            ) < 0.15
+            and
+            elasticsearch_filesystem_data_size_bytes{es_data_node="true"} > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Elasticsearch data disk is near its low watermark"
+            description: "Data path {{ $labels.path }} on {{ $labels.host }} has {{ $value | humanizePercentage }} free."
+            runbook_url: https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors
+        - alert: ElasticsearchDataDiskNearHighWatermark
+          expr: |
+            (
+              elasticsearch_filesystem_data_available_bytes{es_data_node="true"}
+              /
+              elasticsearch_filesystem_data_size_bytes{es_data_node="true"}
+            ) < 0.10
+            and
+            elasticsearch_filesystem_data_size_bytes{es_data_node="true"} > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Elasticsearch data disk is near its high watermark"
+            description: "Data path {{ $labels.path }} on {{ $labels.host }} has {{ $value | humanizePercentage }} free; Elasticsearch may soon apply a flood-stage write block."
+            runbook_url: https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors

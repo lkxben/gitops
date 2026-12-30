@@ -3,5 +3,11 @@ kind: Kustomization
 
 resources:
   - availability.yaml
+  - elasticsearch.yaml
   - external-node.yaml
+  - kafka-connect.yaml
+  - kafka.yaml
+  - postgresql.yaml
+  - proxmox-backup.yaml
   - proxmox-hardware.yaml
+  - rabbitmq.yaml

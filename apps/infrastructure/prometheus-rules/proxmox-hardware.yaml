@@ -65,3 +65,35 @@ spec:
           annotations:
             summary: "Disk temperature critical"
             description: "Disk {{ $labels.device }} on {{ $labels.instance }} is {{ $value }}°C (threshold: 55°C)."
+    - name: proxmox-storage-capacity
+      rules:
+        - alert: ProxmoxStoragePoolCapacityHigh
+          expr: |
+            (
+              pve_disk_usage_bytes{id="storage/pve/local-lvm"}
+              /
+              pve_disk_size_bytes{id="storage/pve/local-lvm"}
+            ) > 0.8
+            and
+            pve_disk_size_bytes{id="storage/pve/local-lvm"} > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "PVE storage pool is over 80% utilized"
+            description: "Storage {{ $labels.id }} on Proxmox is {{ $value | humanizePercentage }} utilized."
+        - alert: ProxmoxStoragePoolCapacityHigh
+          expr: |
+            (
+              pve_disk_usage_bytes{id="storage/pve/local-lvm"}
+              /
+              pve_disk_size_bytes{id="storage/pve/local-lvm"}
+            ) > 0.9
+            and
+            pve_disk_size_bytes{id="storage/pve/local-lvm"} > 0
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "PVE storage pool is over 90% utilized"
+            description: "Storage {{ $labels.id }} on Proxmox is {{ $value | humanizePercentage }} utilized."

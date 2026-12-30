@@ -1,0 +1,43 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: postgresql-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: postgresql-transaction-health
+      rules:
+        - alert: PostgresLongIdleTransaction
+          expr: pg_stat_activity_max_tx_duration{state="idle in transaction"} > 900
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "PostgreSQL transaction is idle for too long"
+            description: "An open PostgreSQL transaction has been idle for {{ $value | humanizeDuration }}."
+    - name: postgresql-connection-capacity
+      rules:
+        - alert: PostgresConnectionsNearCapacity
+          expr: |
+            sum by (job, instance) (pg_stat_database_numbackends)
+            / on (job, instance) pg_settings_max_connections
+            > 0.8
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "PostgreSQL is nearing its connection limit"
+            description: "PostgreSQL is using {{ $value | humanizePercentage }} of its max_connections setting."
+        - alert: PostgresConnectionsNearCapacity
+          expr: |
+            sum by (job, instance) (pg_stat_database_numbackends)
+            / on (job, instance) pg_settings_max_connections
+            > 0.9
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "PostgreSQL is close to its connection limit"
+            description: "PostgreSQL is using {{ $value | humanizePercentage }} of its max_connections setting."
