@@ -2,7 +2,7 @@
 
 A catalog of alert rule definitions in this repository for quick reference.
 
-**Last reviewed:** 2026-12-30
+**Last reviewed:** 2026-12-31
 
 This reflects the current repository configuration, not necessarily the live cluster; changes take effect after they are committed and synced by Argo CD. The Helm inventory comes from `prometheus-rules.yaml` (chart version 90.0.0); enabled/disabled status comes from `apps/infrastructure/kube-prometheus-stack/values.yaml`. User-defined rules are read only from the resources in `apps/infrastructure/prometheus-rules/kustomization.yaml`.
 
@@ -291,8 +291,8 @@ These rules come from the resources included in `apps/infrastructure/prometheus-
 | Alert | Severity | For | Summary / condition |
 | --- | --- | --- | --- |
 | `ElasticsearchClusterRed` | critical | 5m | Elasticsearch cluster is red — Cluster {{ $labels.cluster }} is red; one or more primary shards may be unavailable. |
-| `ElasticsearchDataDiskNearLowWatermark` | warning | 5m | Elasticsearch data disk is near its low watermark — Data path {{ $labels.path }} on {{ $labels.host }} has {{ $value \| humanizePercentage }} free. |
-| `ElasticsearchDataDiskNearHighWatermark` | critical | 5m | Elasticsearch data disk is near its high watermark — Data path {{ $labels.path }} on {{ $labels.host }} has {{ $value \| humanizePercentage }} free; Elasticsearch may soon apply a flood-stage write block. |
+| `ElasticsearchDataDiskAlmostOutOfSpace` | warning | 5m | Elasticsearch data disk has low free space — Data path {{ $labels.path }} on {{ $labels.host }} has {{ $value \| humanizePercentage }} free, near the low watermark. |
+| `ElasticsearchDataDiskAlmostOutOfSpace` | critical | 5m | Elasticsearch data disk has critically low free space — Data path {{ $labels.path }} on {{ $labels.host }} has {{ $value \| humanizePercentage }} free, near the high watermark; Elasticsearch may soon apply a flood-stage write block. |
 
 ### `apps/infrastructure/prometheus-rules/external-node.yaml` — `external-node-health`
 

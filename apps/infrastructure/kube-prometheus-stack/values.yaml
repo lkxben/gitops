@@ -64,7 +64,35 @@ alertmanager:
           - instance =~ ".+"
         equal:
           - instance
-
+      # Match the same alert instance across Kubernetes and external-exporter labels.
+      - source_matchers:
+          - severity = "critical"
+        target_matchers:
+          - severity = "warning"
+        equal:
+          - alertname
+          - cluster
+          - namespace
+          - node
+          - instance
+          - job
+          - service
+          - endpoint
+          - pod
+          - container
+          - persistentvolumeclaim
+          - device
+          - mountpoint
+          - fstype
+          - id
+          - path
+          - host
+          - integration
+          - metrics_path
+          - name
+          - cn
+          - common_name
+          - volume
     receivers:
       - name: telegram-notifications
         webhook_configs:

@@ -17,7 +17,7 @@ spec:
           annotations:
             summary: "Elasticsearch cluster is red"
             description: "Cluster {{ $labels.cluster }} is red; one or more primary shards may be unavailable."
-        - alert: ElasticsearchDataDiskNearLowWatermark
+        - alert: ElasticsearchDataDiskAlmostOutOfSpace
           expr: |
             (
               elasticsearch_filesystem_data_available_bytes{es_data_node="true"}
@@ -30,10 +30,10 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: "Elasticsearch data disk is near its low watermark"
-            description: "Data path {{ $labels.path }} on {{ $labels.host }} has {{ $value | humanizePercentage }} free."
+            summary: "Elasticsearch data disk has low free space"
+            description: "Data path {{ $labels.path }} on {{ $labels.host }} has {{ $value | humanizePercentage }} free, near the low watermark."
             runbook_url: https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors
-        - alert: ElasticsearchDataDiskNearHighWatermark
+        - alert: ElasticsearchDataDiskAlmostOutOfSpace
           expr: |
             (
               elasticsearch_filesystem_data_available_bytes{es_data_node="true"}
@@ -46,6 +46,6 @@ spec:
           labels:
             severity: critical
           annotations:
-            summary: "Elasticsearch data disk is near its high watermark"
-            description: "Data path {{ $labels.path }} on {{ $labels.host }} has {{ $value | humanizePercentage }} free; Elasticsearch may soon apply a flood-stage write block."
+            summary: "Elasticsearch data disk has critically low free space"
+            description: "Data path {{ $labels.path }} on {{ $labels.host }} has {{ $value | humanizePercentage }} free, near the high watermark; Elasticsearch may soon apply a flood-stage write block."
             runbook_url: https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors
