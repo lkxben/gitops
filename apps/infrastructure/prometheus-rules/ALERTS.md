@@ -314,7 +314,7 @@ These rules come from the resources included in `apps/infrastructure/prometheus-
 | `NodeClockNotSynchronising` | warning | 10m | Clock is not synchronising — Clock at {{ $labels.instance }} is not synchronising; check NTP configuration. |
 | `NodeFileDescriptorLimit` | warning | 15m | Kernel is predicted to exhaust file descriptors — File descriptors on {{ $labels.instance }} are at {{ printf "%.2f" $value }}% of the limit. |
 | `NodeFileDescriptorLimit` | critical | 15m | Kernel is predicted to exhaust file descriptors — File descriptors on {{ $labels.instance }} are at {{ printf "%.2f" $value }}% of the limit. |
-| `NodeSystemSaturation` | warning | 15m | System load per core is very high — Load per core on {{ $labels.instance }} has exceeded 2 for 15 minutes. |
+| `NodeSystemSaturation` | warning | 15m | System load per core is very high — Load per core on {{ $labels.instance }} has exceeded 3 for 15 minutes. |
 | `NodeMemoryMajorPagesFaults` | warning | 15m | Memory major page faults are occurring at a high rate — {{ $labels.instance }} has had more than 500 major page faults per second for 15 minutes. |
 | `NodeMemoryHighUtilization` | warning | 15m | Host is running out of memory — Memory utilization on {{ $labels.instance }} has been above 90% for 15 minutes. |
 | `NodeDiskIOSaturation` | warning | 30m | Disk I/O queue is high — Disk I/O queue on device {{ $labels.device }} at {{ $labels.instance }} has been above 10 for 30 minutes. |
@@ -346,7 +346,7 @@ These rules come from the resources included in `apps/infrastructure/prometheus-
 | Alert | Severity | For | Summary / condition |
 | --- | --- | --- | --- |
 | `KafkaLogConsumerLagPersisting` | warning | 30m | OTel log transformer has a sustained Kafka backlog — Consumer group {{ $labels.consumergroup }} has a backlog of {{ $value }} messages on topic {{ $labels.topic }} for 30 minutes. |
-| `KafkaLogConsumerLagPersisting` | warning | 30m | Elasticsearch sink has a sustained Kafka backlog — Consumer group {{ $labels.consumergroup }} has a backlog of {{ $value }} messages on topic {{ $labels.topic }} for 30 minutes. |
+| `KafkaLogConsumerLagPersisting` | warning | 30m | Elasticsearch sink has a sustained Kafka backlog — Consumer group {{ $labels.consumergroup }} has had a backlog above 100 messages on topic {{ $labels.topic }} for 30 minutes. |
 
 ### `apps/infrastructure/prometheus-rules/postgresql.yaml` — `postgresql-transaction-health`
 

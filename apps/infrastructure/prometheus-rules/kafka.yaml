@@ -36,10 +36,10 @@ spec:
             summary: "OTel log transformer has a sustained Kafka backlog"
             description: "Consumer group {{ $labels.consumergroup }} has a backlog of {{ $value }} messages on topic {{ $labels.topic }} for 30 minutes."
         - alert: KafkaLogConsumerLagPersisting
-          expr: kafka_consumergroup_lag_sum{consumergroup="connect-elasticsearch-sink",topic="logs-flat"} > 0
+          expr: kafka_consumergroup_lag_sum{consumergroup="connect-elasticsearch-sink",topic="logs-flat"} > 100
           for: 30m
           labels:
             severity: warning
           annotations:
             summary: "Elasticsearch sink has a sustained Kafka backlog"
-            description: "Consumer group {{ $labels.consumergroup }} has a backlog of {{ $value }} messages on topic {{ $labels.topic }} for 30 minutes."
+            description: "Consumer group {{ $labels.consumergroup }} has had a backlog above 100 messages on topic {{ $labels.topic }} for 30 minutes."
