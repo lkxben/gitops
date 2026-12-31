@@ -6,7 +6,7 @@ A catalog of alert rule definitions in this repository for quick reference.
 
 This reflects the current repository configuration, not necessarily the live cluster; changes take effect after they are committed and synced by Argo CD. The Helm inventory comes from `prometheus-rules.yaml` (chart version 90.0.0); enabled/disabled status comes from `apps/infrastructure/kube-prometheus-stack/values.yaml`. User-defined rules are read only from the resources in `apps/infrastructure/prometheus-rules/kustomization.yaml`.
 
-**Inventory totals:** 155 Helm alert definitions (143 enabled, 12 disabled) and 48 user-defined alert definitions. Recording rules are not included. Repeated alert names are separate definitions when they have different thresholds or severities.
+**Inventory totals:** 155 Helm alert definitions (142 enabled, 13 disabled) and 48 user-defined alert definitions. Recording rules are not included. Repeated alert names are separate definitions when they have different thresholds or severities.
 
 Helm disable overrides affect chart-managed rules only. Custom rules are independently defined in their own manifests, including external node-exporter variants that may reuse Helm alert names.
 
@@ -60,7 +60,7 @@ The inventory below includes every alert definition in the chart snapshot. `Disa
 | --- | --- | --- | --- | --- |
 | `TargetDown` | Enabled | warning | 10m | One or more targets are unreachable. |
 | `Watchdog` | Enabled | none | — | An alert that should always be firing to certify that Alertmanager is working properly. |
-| `InfoInhibitor` | Enabled | none | — | Info-level alert inhibition. |
+| `InfoInhibitor` | Disabled | none | — | Replaced by scope-aware Alertmanager inhibition. |
 
 ### `kube-prometheus-stack-kube-apiserver-slos` — `kube-apiserver-slos`
 
@@ -272,6 +272,7 @@ These overrides are in `apps/infrastructure/kube-prometheus-stack/values.yaml`.
 | --- | --- |
 | `AlertmanagerMembersInconsistent`, `AlertmanagerConfigInconsistent`, `AlertmanagerClusterFailedPeers` | Alertmanager is configured as a single replica, so peer membership, peer health, and cross-replica configuration consistency alerts have no useful peer to check. Re-enable if Alertmanager becomes multi-replica. |
 | `PrometheusRemoteStorageFailures`, `PrometheusRemoteWriteBehind`, `PrometheusRemoteWriteDesiredShards` | Prometheus has no `remoteWrite` targets. Re-enable if remote write is configured. |
+| `InfoInhibitor` | Replaced by Alertmanager inhibition scoped by namespace, then node, then instance, so unnamespaced Kubernetes and external-node alerts do not share one empty-namespace scope. |
 | `NodeCPUHighUsage` | Informational and likely to create noise; `NodeSystemSaturation` remains as the actionable host-load warning. |
 | `NodeRAIDDegraded`, `NodeRAIDDiskFailure`, `NodeSystemdServiceFailed`, `NodeSystemdServiceCrashlooping`, `NodeBondingDegraded` | The required RAID, systemd-unit, or bonding metrics were absent on the checked Kubernetes node exporters (and checked external exporters). Re-enable if those collectors/features are added. |
 

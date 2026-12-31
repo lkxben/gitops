@@ -12,6 +12,7 @@ defaultRules:
     NodeSystemdServiceFailed: true
     NodeSystemdServiceCrashlooping: true
     NodeBondingDegraded: true
+    InfoInhibitor: true
 
 alertmanager:
   config:
@@ -27,9 +28,6 @@ alertmanager:
       group_interval: 5m
       repeat_interval: 4h
       routes:
-        - receiver: "null"
-          matchers:
-            - alertname = "InfoInhibitor"
         - receiver: blackbox-watchdog
           matchers:
             - alertname = "Watchdog"
@@ -37,11 +35,35 @@ alertmanager:
 
     inhibit_rules:
       - source_matchers:
-          - alertname = "InfoInhibitor"
+          - severity =~ "warning|critical"
+          - namespace =~ ".+"
         target_matchers:
           - severity = "info"
+          - namespace =~ ".+"
         equal:
           - namespace
+      - source_matchers:
+          - severity =~ "warning|critical"
+          - namespace = ""
+          - node =~ ".+"
+        target_matchers:
+          - severity = "info"
+          - namespace = ""
+          - node =~ ".+"
+        equal:
+          - node
+      - source_matchers:
+          - severity =~ "warning|critical"
+          - namespace = ""
+          - node = ""
+          - instance =~ ".+"
+        target_matchers:
+          - severity = "info"
+          - namespace = ""
+          - node = ""
+          - instance =~ ".+"
+        equal:
+          - instance
 
     receivers:
       - name: telegram-notifications
@@ -55,7 +77,6 @@ alertmanager:
               severity: '{{ if eq .Status "resolved" }}success{{ else if eq .CommonLabels.severity "critical" }}error{{ else if eq .CommonLabels.severity "warning" }}warning{{ else }}info{{ end }}'
               source: alertmanager
               bot: monitoring
-      - name: "null"
       - name: blackbox-watchdog
         webhook_configs:
           - url: http://192.168.20.130:9116/alertmanager
