@@ -16,7 +16,7 @@ resources:
 images:
 - name: ghcr.io/lkxben/application-tracker-backend
   newName: ghcr.io/lkxben/application-tracker-backend
-  newTag: bc2948a
+  newTag: da0210c
 - name: ghcr.io/lkxben/application-tracker-frontend
   newName: ghcr.io/lkxben/application-tracker-frontend
-  newTag: bc2948a
+  newTag: da0210c
