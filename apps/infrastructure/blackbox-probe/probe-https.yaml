@@ -18,14 +18,7 @@ spec:
       static:
         - https://192.168.10.1       # OPNsense
         - https://192.168.10.2:8006  # Proxmox VE
-        - https://192.168.10.3:8080/health/   # Jenkins
-        - https://192.168.20.10/admin/        # Pi-hole
-        - https://192.168.20.20:81            # NPM
-        - https://192.168.20.30:80/admin/     # Headscale
-        - https://192.168.20.70:15672         # RabbitMQ Management
-        - https://192.168.20.80:11434/api/tags # Ollama
-        - https://192.168.20.90:8200/v1/sys/health # Vault
-        - https://192.168.20.110:5601         # Kibana
+        - https://192.168.20.10/api/info/login #Pi-hole
         - https://argocd.lan.arpa
         - https://prometheus.lan.arpa
         - https://grafana.lan.arpa
