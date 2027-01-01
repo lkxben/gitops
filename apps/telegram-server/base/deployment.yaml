@@ -18,7 +18,30 @@ spec:
         - name: backend
           image: ghcr.io/lkxben/telegram-server:latest
           ports:
-            - containerPort: 8000
+            - name: http
+              containerPort: 8000
+          startupProbe:
+            httpGet:
+              path: /health/startup
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+            successThreshold: 1
           envFrom:
             - configMapRef:
                 name: telegram-server-config
