@@ -19,12 +19,11 @@ spec:
         # Services
         - http://192.168.10.3:8080/health/   # Jenkins
         - http://192.168.20.20:81            # NPM
-        - http://192.168.20.30:80/admin/     # Headscale
-        - http://192.168.20.70:15672         # RabbitMQ Management
+        - http://192.168.20.30:80/health     # Headscale
+        - http://192.168.20.70:15672/api/health/checks/ready-to-serve-clients # RabbitMQ Management
         - http://192.168.20.80:11434/api/tags # Ollama
         - http://192.168.20.90:8200/v1/sys/health # Vault
         - http://192.168.20.110:5601/api/status # Kibana
-        - http://192.168.20.110:9200/_cluster/health # Elasticsearch
         - http://telegram-server.lan.arpa/health
 
 ---
@@ -47,3 +46,4 @@ spec:
     staticConfig:
       static:
         - http://192.168.20.40:5984/_up    # CouchDB
+        - http://192.168.20.110:9200/_cluster/health # Elasticsearch

@@ -17,12 +17,12 @@ spec:
     staticConfig:
       static:
         - https://192.168.10.1       # OPNsense
-        - https://192.168.10.2:8006  # Proxmox VE
+        - https://192.168.10.2:8006/api2/json/version  # Proxmox VE
         - https://192.168.20.10/api/info/login #Pi-hole
-        - https://argocd.lan.arpa
-        - https://prometheus.lan.arpa
-        - https://grafana.lan.arpa
-        - https://alert.lan.arpa/-/healthy
+        - https://argocd.lan.arpa/healthz
+        - https://prometheus.lan.arpa/-/ready
+        - https://grafana.lan.arpa/api/health
+        - https://alert.lan.arpa/-/ready
         - https://phy.lan.arpa
         - https://finance.lan.arpa
         - https://app.lan.arpa
