@@ -23,7 +23,6 @@ spec:
         - https://prometheus.lan.arpa
         - https://grafana.lan.arpa
         - https://alert.lan.arpa/-/healthy
-        - https://telegram-server.lan.arpa/health
         - https://phy.lan.arpa
         - https://finance.lan.arpa
         - https://app.lan.arpa
