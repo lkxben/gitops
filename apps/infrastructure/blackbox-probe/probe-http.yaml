@@ -24,7 +24,7 @@ spec:
         - http://192.168.20.80:11434/api/tags # Ollama
         - http://192.168.20.90:8200/v1/sys/health # Vault
         - http://192.168.20.110:5601/api/status # Kibana
-        - http://telegram-server.lan.arpa/health
+        - http://telegram-server.lan.arpa/health/ready
 
 ---
 apiVersion: monitoring.coreos.com/v1

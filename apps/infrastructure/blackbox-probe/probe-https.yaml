@@ -23,6 +23,6 @@ spec:
         - https://prometheus.lan.arpa/-/ready
         - https://grafana.lan.arpa/api/health
         - https://alert.lan.arpa/-/ready
-        - https://phy.lan.arpa
-        - https://finance.lan.arpa
-        - https://app.lan.arpa
+        - https://phy.lan.arpa/health/ready
+        - https://finance.lan.arpa/health/ready
+        - https://app.lan.arpa/health/ready
