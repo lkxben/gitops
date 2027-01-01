@@ -16,7 +16,7 @@ spec:
     - dir_mode=0770
   csi:
     driver: smb.csi.k8s.io
-    volumeHandle: physique-photos-nas-home-arpa-data
+    volumeHandle: physique-photos-nas-lan-arpa-data
     volumeAttributes:
       source: "//nas.lan.arpa/data"
     nodeStageSecretRef:
