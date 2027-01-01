@@ -18,19 +18,19 @@ spec:
       static:
         - https://192.168.10.1       # OPNsense
         - https://192.168.10.2:8006  # Proxmox VE
-        - http://192.168.10.3:8080/health/   # Jenkins
-        - http://192.168.20.10/admin/        # Pi-hole
-        - http://192.168.20.20:81            # NPM
-        - http://192.168.20.30:80/admin/     # Headscale
-        - http://192.168.20.70:15672         # RabbitMQ Management
-        - http://192.168.20.80:11434/api/tags # Ollama
-        - http://192.168.20.90:8200/v1/sys/health # Vault
-        - http://192.168.20.110:5601         # Kibana
-        - http://argocd.lan.arpa
-        - http://prometheus.lan.arpa
-        - http://grafana.lan.arpa
-        - http://alert.lan.arpa/-/healthy
-        - http://telegram-server.lan.arpa/health
+        - https://192.168.10.3:8080/health/   # Jenkins
+        - https://192.168.20.10/admin/        # Pi-hole
+        - https://192.168.20.20:81            # NPM
+        - https://192.168.20.30:80/admin/     # Headscale
+        - https://192.168.20.70:15672         # RabbitMQ Management
+        - https://192.168.20.80:11434/api/tags # Ollama
+        - https://192.168.20.90:8200/v1/sys/health # Vault
+        - https://192.168.20.110:5601         # Kibana
+        - https://argocd.lan.arpa
+        - https://prometheus.lan.arpa
+        - https://grafana.lan.arpa
+        - https://alert.lan.arpa/-/healthy
+        - https://telegram-server.lan.arpa/health
         - https://phy.lan.arpa
-        - http://finance.lan.arpa
-        - http://app.lan.arpa
+        - https://finance.lan.arpa
+        - https://app.lan.arpa
