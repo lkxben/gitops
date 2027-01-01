@@ -8,7 +8,7 @@ spec:
     - name: cilium-gateway
       namespace: gateway-system
   hostnames:
-    - argocd.home.arpa
+    - argocd.lan.arpa
   rules:
     - matches:
         - path:

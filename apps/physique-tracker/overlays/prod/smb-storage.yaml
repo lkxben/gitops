@@ -18,7 +18,7 @@ spec:
     driver: smb.csi.k8s.io
     volumeHandle: physique-photos-nas-home-arpa-data
     volumeAttributes:
-      source: "//nas.home.arpa/data"
+      source: "//nas.lan.arpa/data"
     nodeStageSecretRef:
       name: physique-tracker-smb-credentials
       namespace: physique-tracker-prod

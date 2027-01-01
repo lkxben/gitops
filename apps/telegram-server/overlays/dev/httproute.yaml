@@ -8,7 +8,7 @@ spec:
     - name: cilium-gateway
       namespace: gateway-system
   hostnames:
-    - telegram-server-dev.home.arpa
+    - telegram-server-dev.lan.arpa
     - telegram-webhook-dev.internal
   rules:
     - matches:

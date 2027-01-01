@@ -8,7 +8,6 @@ spec:
     - name: cilium-gateway
       namespace: gateway-system
   hostnames:
-    - phy.home.arpa
     - phy.lan.arpa
   rules:
     - matches:

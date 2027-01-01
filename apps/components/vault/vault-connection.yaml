@@ -3,4 +3,4 @@ kind: VaultConnection
 metadata:
   name: vault
 spec:
-  address: http://hcv.home.arpa
+  address: http://hcv.lan.arpa

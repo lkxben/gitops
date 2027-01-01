@@ -8,7 +8,7 @@ spec:
     - name: cilium-gateway
       namespace: gateway-system
   hostnames:
-    - finance-dev.home.arpa
+    - finance-dev.lan.arpa
   rules:
     - matches:
         - path:

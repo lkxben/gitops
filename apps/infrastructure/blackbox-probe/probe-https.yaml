@@ -18,4 +18,4 @@ spec:
       static:
         - https://192.168.10.1       # OPNsense
         - https://192.168.10.2:8006  # Proxmox VE
-        - http://phy.home.arpa
+        - https://phy.lan.arpa

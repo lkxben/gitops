@@ -8,7 +8,7 @@ spec:
     - name: cilium-gateway
       namespace: gateway-system
   hostnames:
-    - prometheus.home.arpa
+    - prometheus.lan.arpa
   rules:
     - matches:
         - path:
@@ -28,7 +28,7 @@ spec:
     - name: cilium-gateway
       namespace: gateway-system
   hostnames:
-    - grafana.home.arpa
+    - grafana.lan.arpa
   rules:
     - matches:
         - path:
@@ -48,7 +48,7 @@ spec:
     - name: cilium-gateway
       namespace: gateway-system
   hostnames:
-    - alertmanager.home.arpa
+    - alert.lan.arpa
   rules:
     - matches:
         - path:
