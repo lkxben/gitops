@@ -18,7 +18,7 @@ resources:
 images:
 - name: ghcr.io/lkxben/physique-tracker-backend
   newName: ghcr.io/lkxben/physique-tracker-backend
-  newTag: bfbcdce
+  newTag: 1a83904
 - name: ghcr.io/lkxben/physique-tracker-frontend
   newName: ghcr.io/lkxben/physique-tracker-frontend
-  newTag: bfbcdce
+  newTag: 1a83904
